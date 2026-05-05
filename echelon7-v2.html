@@ -1,0 +1,2484 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>ÉCHELON 7</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,400;0,700;0,900;1,900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════
+   RESET & VARIABLES
+═══════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+
+:root {
+  --white: #FFFFFF;
+  --black: #111111;
+  --red: #FF0000;
+  --grey: #F5F5F5;
+  --mid: #767676;
+  --dark: #222222;
+  --border: #E5E5E5;
+}
+
+body {
+  font-family: 'Barlow Condensed', sans-serif;
+  background: var(--white);
+  color: var(--black);
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ═══════════════════════════════
+   NAV — NIKE STYLE
+═══════════════════════════════ */
+.top-bar {
+  background: var(--black);
+  color: var(--white);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  padding: 8px 40px;
+  text-align: center;
+}
+
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  height: 60px;
+}
+
+.nav-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.9rem;
+  letter-spacing: 0.08em;
+  color: var(--black);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.nav-logo span { color: var(--red); }
+
+.nav-center {
+  display: flex;
+  gap: 28px;
+}
+
+.nav-center a {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--black);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.nav-center a:hover { color: var(--red); }
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.nav-game-btn {
+  background: var(--red);
+  color: var(--white);
+  border: none;
+  padding: 9px 20px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.nav-game-btn:hover { background: #CC0000; transform: scale(1.02); }
+
+.cart-icon {
+  width: 22px; height: 22px;
+  cursor: pointer;
+  position: relative;
+}
+
+.cart-count {
+  position: absolute;
+  top: -6px; right: -6px;
+  background: var(--red);
+  color: var(--white);
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.6rem;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 500;
+}
+
+/* ═══════════════════════════════
+   HERO — FULL SCREEN IMPACT
+═══════════════════════════════ */
+.hero {
+  height: calc(100vh - 88px);
+  min-height: 500px;
+  background: var(--black);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  position: relative;
+}
+
+.hero-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 60px;
+  z-index: 2;
+}
+
+.hero-overline {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 20px;
+}
+
+.hero-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(4rem, 9vw, 10rem);
+  line-height: 0.88;
+  letter-spacing: 0.01em;
+  color: var(--white);
+  margin-bottom: 28px;
+}
+
+.hero-title em {
+  font-style: italic;
+  color: var(--red);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: 0.55em;
+  display: block;
+  letter-spacing: 0.08em;
+}
+
+.hero-desc {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: rgba(255,255,255,0.6);
+  max-width: 360px;
+  margin-bottom: 36px;
+  font-weight: 400;
+}
+
+.hero-btns {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-white {
+  background: var(--white);
+  color: var(--black);
+  border: none;
+  padding: 14px 32px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: background 0.15s;
+}
+
+.btn-white:hover { background: var(--grey); }
+
+.btn-outline-white {
+  background: transparent;
+  color: var(--white);
+  border: 2px solid rgba(255,255,255,0.4);
+  padding: 14px 32px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: border-color 0.15s;
+}
+
+.btn-outline-white:hover { border-color: var(--white); }
+
+.hero-right {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-img-placeholder {
+  width: 100%; height: 100%;
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #111 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.hero-e7-bg {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28vw;
+  color: rgba(255,255,255,0.04);
+  line-height: 1;
+  position: absolute;
+  right: -2vw;
+  bottom: -4vw;
+  pointer-events: none;
+  letter-spacing: -0.05em;
+}
+
+.hero-drop-badge {
+  position: absolute;
+  top: 40px; right: 40px;
+  background: var(--red);
+  color: var(--white);
+  padding: 16px 20px;
+  text-align: center;
+}
+
+.hdb-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.hdb-countdown {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  line-height: 1;
+  margin-top: 2px;
+}
+
+/* ═══════════════════════════════
+   TICKER
+═══════════════════════════════ */
+.ticker {
+  background: var(--black);
+  padding: 10px 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ticker-track {
+  display: inline-flex;
+  animation: ticker 25s linear infinite;
+}
+
+.ticker-item {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.18em;
+  padding: 0 32px;
+  color: var(--white);
+}
+
+.ticker-dot { color: var(--red); }
+
+/* ═══════════════════════════════
+   SECTION COMMONS
+═══════════════════════════════ */
+.section-header {
+  padding: 0 40px;
+  margin-bottom: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.section-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mid);
+  margin-bottom: 8px;
+}
+
+.section-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  letter-spacing: 0.02em;
+  line-height: 0.95;
+}
+
+.see-all {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-decoration: underline;
+  color: var(--black);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* ═══════════════════════════════
+   PRODUCTS SECTION
+═══════════════════════════════ */
+.products-section {
+  padding: 60px 0 80px;
+}
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  padding: 0 2px;
+}
+
+.product-card {
+  background: var(--grey);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s;
+}
+
+.product-card:hover { transform: scale(0.99); }
+
+.product-card:hover .pc-img { transform: scale(1.04); }
+
+.pc-img-wrap {
+  aspect-ratio: 3/4;
+  overflow: hidden;
+  position: relative;
+  background: #E8E8E8;
+}
+
+.pc-img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s;
+}
+
+.pc-img-placeholder {
+  width: 100%; height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #e0e0e0, #ececec);
+}
+
+.pc-img-placeholder-text {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 5rem;
+  color: rgba(0,0,0,0.08);
+  letter-spacing: -0.02em;
+}
+
+.pc-badge {
+  position: absolute;
+  top: 12px; left: 12px;
+  background: var(--black);
+  color: var(--white);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  padding: 4px 10px;
+  text-transform: uppercase;
+}
+
+.pc-badge.red { background: var(--red); }
+
+.pc-body {
+  padding: 14px 16px 20px;
+}
+
+.pc-category {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mid);
+  margin-bottom: 4px;
+}
+
+.pc-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-bottom: 2px;
+  line-height: 1.2;
+}
+
+.pc-price {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--black);
+}
+
+.pc-add-btn {
+  position: absolute;
+  bottom: 14px; right: 16px;
+  background: var(--black);
+  color: var(--white);
+  border: none;
+  width: 36px; height: 36px;
+  font-size: 1.4rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.product-card:hover .pc-add-btn {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.loading-products {
+  grid-column: 1/-1;
+  padding: 80px;
+  text-align: center;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--mid);
+  text-transform: uppercase;
+}
+
+/* ═══════════════════════════════
+   MEMBERSHIP BANNER
+═══════════════════════════════ */
+.membership-banner {
+  background: var(--black);
+  color: var(--white);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 420px;
+  margin: 0 0 80px;
+}
+
+.mb-left {
+  padding: 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.mb-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: var(--red);
+  margin-bottom: 16px;
+  text-transform: uppercase;
+}
+
+.mb-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.5rem, 5vw, 5rem);
+  line-height: 0.9;
+  margin-bottom: 20px;
+}
+
+.mb-desc {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: rgba(255,255,255,0.6);
+  max-width: 380px;
+  margin-bottom: 32px;
+}
+
+.btn-red {
+  background: var(--red);
+  color: var(--white);
+  border: none;
+  padding: 14px 32px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-block;
+  text-decoration: none;
+  transition: background 0.15s;
+  width: fit-content;
+}
+
+.btn-red:hover { background: #CC0000; }
+
+.mb-right {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  background: var(--dark);
+}
+
+.mb-stat {
+  background: var(--dark);
+  padding: 40px;
+  border: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.mb-stat-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 3.5rem;
+  line-height: 1;
+  color: var(--white);
+}
+
+.mb-stat-num span { color: var(--red); }
+
+.mb-stat-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+  margin-top: 6px;
+}
+
+/* ═══════════════════════════════
+   🎮 GAME SECTION
+═══════════════════════════════ */
+#game {
+  background: var(--black);
+  padding: 60px 40px 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+#game::before {
+  content: 'GAME';
+  position: absolute;
+  top: -10px; left: -10px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22vw;
+  color: rgba(255,255,255,0.02);
+  pointer-events: none;
+  line-height: 1;
+}
+
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 40px;
+  position: relative;
+  z-index: 2;
+}
+
+.game-title-block .section-label { color: var(--red); }
+
+.game-title-block .section-title { color: var(--white); }
+
+.game-stats {
+  display: flex;
+  gap: 40px;
+}
+
+.gs-item { text-align: right; }
+
+.gs-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2.2rem;
+  color: var(--white);
+  line-height: 1;
+}
+
+.gs-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  color: rgba(255,255,255,0.4);
+  text-transform: uppercase;
+}
+
+/* GAME ARENA */
+.game-arena {
+  background: #0A0A0A;
+  border: 1px solid rgba(255,255,255,0.08);
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.game-canvas-wrap {
+  position: relative;
+  width: 100%;
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* Game UI overlay */
+.game-ui {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* START SCREEN */
+.game-start-screen {
+  text-align: center;
+  pointer-events: all;
+}
+
+.gss-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(3rem, 8vw, 7rem);
+  color: var(--white);
+  line-height: 0.9;
+  margin-bottom: 16px;
+}
+
+.gss-title span { color: var(--red); }
+
+.gss-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: rgba(255,255,255,0.5);
+  margin-bottom: 32px;
+  line-height: 1.8;
+}
+
+.gss-rules {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  margin-bottom: 36px;
+  flex-wrap: wrap;
+}
+
+.gss-rule {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 12px 20px;
+  text-align: center;
+  min-width: 120px;
+}
+
+.gsr-icon { font-size: 1.4rem; margin-bottom: 6px; }
+
+.gsr-text {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.5;
+}
+
+.btn-start-game {
+  background: var(--red);
+  color: var(--white);
+  border: none;
+  padding: 18px 48px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.8rem;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+  pointer-events: all;
+}
+
+.btn-start-game:hover { background: #CC0000; transform: scale(1.03); }
+.btn-start-game:active { transform: scale(0.97); }
+
+/* COUNTDOWN */
+.game-countdown-overlay {
+  display: none;
+  text-align: center;
+}
+
+.gco-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 15vw;
+  color: var(--white);
+  line-height: 1;
+  text-shadow: 0 0 60px rgba(255,0,0,0.5);
+  animation: pulse-big 0.9s ease infinite;
+}
+
+/* GAME OVER */
+.game-over-screen {
+  display: none;
+  text-align: center;
+  pointer-events: all;
+}
+
+.gos-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.5rem, 7vw, 6rem);
+  color: var(--red);
+  line-height: 0.9;
+  margin-bottom: 8px;
+}
+
+.gos-score {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(3rem, 10vw, 9rem);
+  color: var(--white);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.gos-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  color: rgba(255,255,255,0.4);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.gos-reward {
+  background: rgba(255,0,0,0.15);
+  border: 1px solid rgba(255,0,0,0.3);
+  padding: 16px 28px;
+  margin-bottom: 28px;
+  display: inline-block;
+}
+
+.gos-reward-text {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--white);
+  line-height: 1.6;
+}
+
+.gos-reward-code {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  color: var(--red);
+  letter-spacing: 0.15em;
+}
+
+.gos-btns {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn-retry {
+  background: var(--white);
+  color: var(--black);
+  border: none;
+  padding: 14px 32px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.btn-shop-now {
+  background: var(--red);
+  color: var(--white);
+  border: none;
+  padding: 14px 32px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* HUD */
+.game-hud {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.hud-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 16px 20px;
+}
+
+.hud-score-block, .hud-combo-block {
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  padding: 10px 16px;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.hud-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+}
+
+.hud-value {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2.2rem;
+  color: var(--white);
+  line-height: 1;
+}
+
+.hud-lives {
+  display: flex;
+  gap: 6px;
+  padding: 12px 16px;
+  background: rgba(0,0,0,0.7);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.hud-life {
+  width: 12px; height: 12px;
+  background: var(--red);
+  border-radius: 50%;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.hud-life.lost { background: rgba(255,255,255,0.15); }
+
+.hud-bottom {
+  position: absolute;
+  bottom: 16px; left: 20px; right: 20px;
+}
+
+.hud-progress-bar {
+  height: 3px;
+  background: rgba(255,255,255,0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.hud-progress-fill {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  background: var(--red);
+  transition: width 0.1s linear;
+}
+
+/* LEADERBOARD */
+.game-leaderboard {
+  margin-top: 32px;
+  border: 1px solid rgba(255,255,255,0.08);
+  position: relative;
+  z-index: 2;
+}
+
+.lb-head {
+  display: grid;
+  grid-template-columns: 48px 1fr 120px 100px;
+  gap: 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.04);
+}
+
+.lb-col-head {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+}
+
+.lb-row-item {
+  display: grid;
+  grid-template-columns: 48px 1fr 120px 100px;
+  gap: 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  align-items: center;
+  transition: background 0.15s;
+}
+
+.lb-row-item:hover { background: rgba(255,255,255,0.03); }
+
+.lb-rank-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.4rem;
+  color: rgba(255,255,255,0.3);
+}
+
+.lb-row-item:nth-child(1) .lb-rank-num { color: #FFB800; }
+.lb-row-item:nth-child(2) .lb-rank-num { color: #C0C0C0; }
+.lb-row-item:nth-child(3) .lb-rank-num { color: #CD7F32; }
+
+.lb-name-cell {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--white);
+  letter-spacing: 0.04em;
+}
+
+.lb-badge-cell {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.4);
+  background: rgba(255,255,255,0.06);
+  padding: 3px 10px;
+  display: inline-block;
+}
+
+.lb-pts-cell {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.3rem;
+  color: var(--red);
+  text-align: right;
+}
+
+/* ═══════════════════════════════
+   CART SIDEBAR
+═══════════════════════════════ */
+.cart-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 900;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.cart-overlay.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.cart-sidebar {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  width: 400px;
+  max-width: 100vw;
+  background: var(--white);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  overflow: hidden;
+}
+
+.cart-sidebar.open { transform: translateX(0); }
+
+.cart-top {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cart-top-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.4rem;
+  letter-spacing: 0.08em;
+}
+
+.cart-close {
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+}
+
+.cart-items {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 24px;
+}
+
+.cart-empty {
+  text-align: center;
+  padding: 60px 20px;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--mid);
+  text-transform: uppercase;
+}
+
+.cart-item {
+  display: grid;
+  grid-template-columns: 80px 1fr 24px;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+  align-items: start;
+}
+
+.ci-img {
+  width: 80px; height: 100px;
+  object-fit: cover;
+  background: var(--grey);
+}
+
+.ci-img-placeholder {
+  width: 80px; height: 100px;
+  background: var(--grey);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.4rem;
+  color: rgba(0,0,0,0.1);
+}
+
+.ci-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-bottom: 4px;
+}
+
+.ci-price {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--mid);
+}
+
+.ci-qty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ci-qty-btn {
+  width: 24px; height: 24px;
+  background: var(--grey);
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s;
+}
+
+.ci-qty-btn:hover { background: var(--border); }
+
+.ci-qty-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.8rem;
+  min-width: 20px;
+  text-align: center;
+}
+
+.ci-remove {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--mid);
+  font-size: 1rem;
+  padding: 2px;
+  transition: color 0.15s;
+  line-height: 1;
+  padding-top: 2px;
+}
+
+.ci-remove:hover { color: var(--red); }
+
+.cart-footer {
+  padding: 20px 24px;
+  border-top: 1px solid var(--border);
+}
+
+.cart-subtotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.cart-subtotal-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mid);
+}
+
+.cart-subtotal-price {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.6rem;
+}
+
+.btn-checkout {
+  width: 100%;
+  background: var(--black);
+  color: var(--white);
+  border: none;
+  padding: 16px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.15s;
+  margin-bottom: 10px;
+}
+
+.btn-checkout:hover { background: var(--dark); }
+
+.cart-note {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  color: var(--mid);
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* ═══════════════════════════════
+   FOOTER
+═══════════════════════════════ */
+footer {
+  background: var(--black);
+  color: var(--white);
+  padding: 60px 40px 40px;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 48px;
+  margin-bottom: 48px;
+}
+
+.footer-brand .footer-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  letter-spacing: 0.1em;
+  margin-bottom: 16px;
+}
+
+.footer-logo span { color: var(--red); }
+
+.footer-brand p {
+  font-size: 0.8rem;
+  line-height: 1.8;
+  color: rgba(255,255,255,0.5);
+  max-width: 260px;
+}
+
+.footer-col h4 {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 16px;
+}
+
+.footer-col ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer-col a {
+  font-size: 0.88rem;
+  color: rgba(255,255,255,0.7);
+  text-decoration: none;
+  transition: color 0.15s;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.footer-col a:hover { color: var(--white); }
+
+.footer-bottom {
+  border-top: 1px solid rgba(255,255,255,0.08);
+  padding-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-copy {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  color: rgba(255,255,255,0.3);
+  text-transform: uppercase;
+}
+
+/* ═══════════════════════════════
+   TOAST NOTIFICATION
+═══════════════════════════════ */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--black);
+  color: var(--white);
+  padding: 14px 24px;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  z-index: 9999;
+  opacity: 0;
+  transition: opacity 0.25s, transform 0.25s;
+  pointer-events: none;
+  white-space: nowrap;
+  border-left: 3px solid var(--red);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ═══════════════════════════════
+   ANIMATIONS
+═══════════════════════════════ */
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes pulse-big {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.05); opacity: 0.8; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s, transform 0.6s;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ═══════════════════════════════
+   RESPONSIVE
+═══════════════════════════════ */
+@media (max-width: 900px) {
+  .top-bar { padding: 8px 16px; font-size: 0.58rem; }
+  nav { padding: 0 16px; }
+  .nav-center { display: none; }
+  .hero { grid-template-columns: 1fr; height: auto; min-height: auto; }
+  .hero-left { padding: 100px 20px 40px; }
+  .hero-right { height: 240px; }
+  .hero-drop-badge { top: 16px; right: 16px; }
+  .section-header { padding: 0 16px; }
+  .products-grid { grid-template-columns: repeat(2, 1fr); padding: 0; }
+  .membership-banner { grid-template-columns: 1fr; }
+  .mb-right { grid-template-columns: repeat(2, 1fr); }
+  .mb-left { padding: 40px 20px; }
+  #game { padding: 40px 16px 60px; }
+  .game-header { flex-direction: column; gap: 16px; align-items: flex-start; }
+  .game-stats { gap: 20px; }
+  .lb-head, .lb-row-item { grid-template-columns: 36px 1fr 80px; }
+  .lb-badge-cell { display: none; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+  .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+  .cart-sidebar { width: 100%; }
+  .gss-rules { gap: 12px; }
+  .gss-rule { min-width: 100px; }
+}
+
+@media (max-width: 480px) {
+  .products-grid { grid-template-columns: 1fr 1fr; }
+  .hero-title { font-size: 3.5rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">DROP MENSUEL EXCLUSIF — MEMBRES UNIQUEMENT — REJOINS LE SYSTÈME</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">ÉCHELON<span>7</span></a>
+  <div class="nav-center">
+    <a href="#products">Boutique</a>
+    <a href="#game">Game</a>
+    <a href="#membership">Membership</a>
+  </div>
+  <div class="nav-right">
+    <button class="nav-game-btn" onclick="scrollToGame()">🎮 Jouer</button>
+    <div class="cart-icon" onclick="openCart()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <path d="M16 10a4 4 0 01-8 0"/>
+      </svg>
+      <div class="cart-count" id="cartCount">0</div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-overline">// DROP 07 — MEMBRES UNIQUEMENT</div>
+    <h1 class="hero-title">
+      <em>Streetwear</em>
+      SANS<br>COMPROMIS
+    </h1>
+    <p class="hero-desc">Pas une marque. Un système. Des pièces exclusives livrées chaque mois aux membres qui montent d'échelon.</p>
+    <div class="hero-btns">
+      <a href="#products" class="btn-white">Voir la boutique</a>
+      <a href="#membership" class="btn-outline-white">Membership</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-img-placeholder">
+      <div class="hero-e7-bg">E7</div>
+      <div class="hero-drop-badge">
+        <div class="hdb-label">Prochain drop</div>
+        <div class="hdb-countdown" id="heroCountdown">00:00:00</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="ticker-item">DROP EXCLUSIF <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">PIÈCES LIMITÉES <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">MEMBRES ONLY <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">JOUE ET GAGNE <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">ÉCHELON 7 <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">MONTE D'UN RANG <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">DROP EXCLUSIF <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">PIÈCES LIMITÉES <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">MEMBRES ONLY <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">JOUE ET GAGNE <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">ÉCHELON 7 <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">MONTE D'UN RANG <span class="ticker-dot">✦</span></span>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section class="products-section" id="products">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-label">La Boutique</div>
+      <h2 class="section-title">NOUVELLES PIÈCES</h2>
+    </div>
+    <div class="see-all" onclick="window.open('https://echelon7-2.myshopify.com','_blank')">Voir tout →</div>
+  </div>
+  <div class="products-grid" id="productsGrid">
+    <div class="loading-products">Chargement des pièces…</div>
+  </div>
+</section>
+
+<!-- MEMBERSHIP BANNER -->
+<section class="membership-banner reveal" id="membership">
+  <div class="mb-left">
+    <div class="mb-label">// Le Système</div>
+    <h2 class="mb-title">REJOINS<br>L'ÉCHELON.</h2>
+    <p class="mb-desc">Un abonnement. Un drop. Une carte de fidélité qui évolue. Et un jeu pour gagner encore plus.</p>
+    <a href="https://echelon7-2.myshopify.com" target="_blank" class="btn-red">S'abonner maintenant</a>
+  </div>
+  <div class="mb-right">
+    <div class="mb-stat">
+      <div class="mb-stat-num">12<span>K</span></div>
+      <div class="mb-stat-label">Membres actifs</div>
+    </div>
+    <div class="mb-stat">
+      <div class="mb-stat-num">7</div>
+      <div class="mb-stat-label">Échelons à monter</div>
+    </div>
+    <div class="mb-stat">
+      <div class="mb-stat-num">-<span>30%</span></div>
+      <div class="mb-stat-label">Réduction max via game</div>
+    </div>
+    <div class="mb-stat">
+      <div class="mb-stat-num">1<span>/mois</span></div>
+      <div class="mb-stat-label">Drop exclusif garanti</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ GAME SECTION ═══ -->
+<section id="game">
+  <div class="game-header">
+    <div class="game-title-block">
+      <div class="section-label">// Jeu Membres</div>
+      <h2 class="section-title" style="color:white;">RÉFLEXES.<br>RANGS.<br>RÉDUCTIONS.</h2>
+    </div>
+    <div class="game-stats">
+      <div class="gs-item">
+        <div class="gs-num" id="personalBest">—</div>
+        <div class="gs-label">Ton record</div>
+      </div>
+      <div class="gs-item">
+        <div class="gs-num">14 820</div>
+        <div class="gs-label">Record du board</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARENA -->
+  <div class="game-arena">
+    <div class="game-canvas-wrap">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- HUD (during play) -->
+      <div class="game-hud" id="gameHud">
+        <div class="hud-top">
+          <div class="hud-score-block">
+            <div class="hud-label">Score</div>
+            <div class="hud-value" id="hudScore">0</div>
+          </div>
+          <div class="hud-lives" id="hudLives">
+            <div class="hud-life" id="life0"></div>
+            <div class="hud-life" id="life1"></div>
+            <div class="hud-life" id="life2"></div>
+          </div>
+          <div class="hud-score-block">
+            <div class="hud-label">Combo</div>
+            <div class="hud-value" id="hudCombo">x1</div>
+          </div>
+        </div>
+        <div class="hud-bottom">
+          <div class="hud-label" style="color:rgba(255,255,255,0.3);font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.12em;margin-bottom:6px;">TEMPS</div>
+          <div class="hud-progress-bar">
+            <div class="hud-progress-fill" id="hudTimerBar" style="width:100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAME UI OVERLAY -->
+      <div class="game-ui" id="gameUI">
+        <!-- START -->
+        <div class="game-start-screen" id="startScreen">
+          <div class="gss-title">FRAPPE<br><span>TOUT.</span></div>
+          <div class="gss-sub">
+            Tape les cibles rouges. Évite les pièges blancs.<br>
+            Chaque combo compte. Chaque erreur te coûte une vie.
+          </div>
+          <div class="gss-rules">
+            <div class="gss-rule">
+              <div class="gsr-icon">🔴</div>
+              <div class="gsr-text">CIBLE<br>+points</div>
+            </div>
+            <div class="gss-rule">
+              <div class="gsr-icon">⚪</div>
+              <div class="gsr-text">PIÈGE<br>-1 vie</div>
+            </div>
+            <div class="gss-rule">
+              <div class="gsr-icon">⚡</div>
+              <div class="gsr-text">COMBO<br>x2 x3 x4...</div>
+            </div>
+            <div class="gss-rule">
+              <div class="gsr-icon">💎</div>
+              <div class="gsr-text">BONUS<br>+vie / freeze</div>
+            </div>
+          </div>
+          <button class="btn-start-game" onclick="startCountdown()">LANCER LE JEU</button>
+        </div>
+
+        <!-- COUNTDOWN -->
+        <div class="game-countdown-overlay" id="countdownOverlay">
+          <div class="gco-num" id="countdownNum">3</div>
+        </div>
+
+        <!-- GAME OVER -->
+        <div class="game-over-screen" id="gameOverScreen">
+          <div class="gos-title">TEMPS<br>ÉCOULÉ</div>
+          <div class="gos-score" id="finalScore">0</div>
+          <div class="gos-label">Points — Niveau <span id="finalLevel">Initié</span></div>
+          <div class="gos-reward" id="rewardBlock" style="display:none">
+            <div class="gos-reward-text">Code de réduction débloqué :</div>
+            <div class="gos-reward-code" id="rewardCode">E7WIN15</div>
+            <div class="gos-reward-text" style="font-size:.6rem;opacity:.7">Valable sur echelon7-2.myshopify.com</div>
+          </div>
+          <div class="gos-btns">
+            <button class="btn-retry" onclick="startCountdown()">↩ REJOUER</button>
+            <button class="btn-shop-now" onclick="window.open('https://echelon7-2.myshopify.com','_blank')">🛒 BOUTIQUE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="game-leaderboard">
+    <div class="lb-head">
+      <div class="lb-col-head">#</div>
+      <div class="lb-col-head">Membre</div>
+      <div class="lb-col-head">Rang</div>
+      <div class="lb-col-head" style="text-align:right">Pts</div>
+    </div>
+    <div id="leaderboardBody"></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo">ÉCHELON<span>7</span></div>
+      <p>Pas une marque. Un système. Des pièces exclusives pour ceux qui montent d'échelon. Drop mensuel, fidélité récompensée.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Boutique</h4>
+      <ul>
+        <li><a href="https://echelon7-2.myshopify.com" target="_blank">Tous les produits</a></li>
+        <li><a href="#game">Jeu membres</a></li>
+        <li><a href="#membership">Membership</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Aide</h4>
+      <ul>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Livraison</a></li>
+        <li><a href="#">Retours</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Suivre</h4>
+      <ul>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">TikTok</a></li>
+        <li><a href="#">Newsletter</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 Échelon 7 — Tous droits réservés</div>
+    <div class="footer-copy">echelon7-2.myshopify.com</div>
+  </div>
+</footer>
+
+<!-- CART SIDEBAR -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-top">
+    <div class="cart-top-title">TON PANIER</div>
+    <button class="cart-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty">Ton panier est vide</div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-subtotal">
+      <div class="cart-subtotal-label">Sous-total</div>
+      <div class="cart-subtotal-price" id="cartTotal">0,00 €</div>
+    </div>
+    <button class="btn-checkout" onclick="goToCheckout()">Passer la commande →</button>
+    <div class="cart-note">Livraison calculée à la caisse · Paiement sécurisé</div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════
+   SHOPIFY STOREFRONT CONFIG
+   Remplace STOREFRONT_TOKEN par ton vrai token
+   (Admin > Apps > Develop apps > Storefront API)
+═══════════════════════════════════════════ */
+const SHOP_DOMAIN = 'echelon7-2.myshopify.com';
+const STOREFRONT_TOKEN = 'VOTRE_STOREFRONT_API_TOKEN'; // ← à remplacer
+
+/* ── CART STATE ── */
+let cart = { items: [], checkoutUrl: null };
+
+/* ═══════════════════════════════════════════
+   COUNTDOWN HERO
+═══════════════════════════════════════════ */
+function updateHeroCountdown() {
+  const now = new Date();
+  const next = new Date(now);
+  next.setDate(1);
+  next.setMonth(next.getMonth() + 1);
+  next.setHours(12, 0, 0, 0);
+  const diff = next - now;
+  const h = Math.floor(diff / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  document.getElementById('heroCountdown').textContent =
+    `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+updateHeroCountdown();
+setInterval(updateHeroCountdown, 1000);
+
+/* ═══════════════════════════════════════════
+   SHOPIFY STOREFRONT API
+═══════════════════════════════════════════ */
+async function shopifyFetch(query, variables = {}) {
+  try {
+    const res = await fetch(`https://${SHOP_DOMAIN}/api/2024-01/graphql.json`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Shopify-Storefront-Access-Token': STOREFRONT_TOKEN,
+      },
+      body: JSON.stringify({ query, variables }),
+    });
+    const data = await res.json();
+    return data;
+  } catch(e) {
+    console.error('Shopify fetch error:', e);
+    return null;
+  }
+}
+
+/* ── LOAD PRODUCTS ── */
+async function loadProducts() {
+  const grid = document.getElementById('productsGrid');
+
+  if (STOREFRONT_TOKEN === 'VOTRE_STOREFRONT_API_TOKEN') {
+    renderDemoProducts();
+    return;
+  }
+
+  const query = `{
+    products(first: 8) {
+      edges {
+        node {
+          id
+          title
+          productType
+          handle
+          priceRange { minVariantPrice { amount currencyCode } }
+          variants(first: 1) { edges { node { id } } }
+          images(first: 1) { edges { node { url altText } } }
+          tags
+        }
+      }
+    }
+  }`;
+
+  const data = await shopifyFetch(query);
+
+  if (!data || !data.data || !data.data.products) {
+    renderDemoProducts();
+    return;
+  }
+
+  const products = data.data.products.edges.map(e => e.node);
+  grid.innerHTML = '';
+
+  products.forEach(p => {
+    const price = parseFloat(p.priceRange.minVariantPrice.amount).toFixed(2).replace('.',',');
+    const img = p.images.edges[0]?.node;
+    const variantId = p.variants.edges[0]?.node.id;
+    const isNew = p.tags.includes('new') || p.tags.includes('nouveau');
+    const isLimited = p.tags.includes('limited') || p.tags.includes('limitée');
+
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.innerHTML = `
+      <div class="pc-img-wrap">
+        ${img
+          ? `<img class="pc-img" src="${img.url}" alt="${img.altText || p.title}" loading="lazy">`
+          : `<div class="pc-img-placeholder"><div class="pc-img-placeholder-text">E7</div></div>`
+        }
+        ${isNew ? `<div class="pc-badge red">Nouveau</div>` : ''}
+        ${isLimited ? `<div class="pc-badge">Limité</div>` : ''}
+      </div>
+      <div class="pc-body">
+        <div class="pc-category">${p.productType || 'Streetwear'}</div>
+        <div class="pc-name">${p.title}</div>
+        <div class="pc-price">${price} €</div>
+        <button class="pc-add-btn" title="Ajouter au panier">+</button>
+      </div>
+    `;
+    card.querySelector('.pc-add-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      addToCart(variantId, p.title, price);
+    });
+    card.addEventListener('click', () => {
+      window.open(`https://${SHOP_DOMAIN}/products/${p.handle}`, '_blank');
+    });
+    grid.appendChild(card);
+  });
+}
+
+function renderDemoProducts() {
+  const grid = document.getElementById('productsGrid');
+  const demos = [
+    { name: 'Hoodie Échelon', type: 'Sweat', price: '89,99', badge: 'red', badgeText: 'Nouveau' },
+    { name: 'Tee Système', type: 'T-shirt', price: '49,99', badge: '', badgeText: '' },
+    { name: 'Cargo Drop 07', type: 'Pantalon', price: '119,99', badge: '', badgeText: 'Limité' },
+    { name: 'Cap E7 Logo', type: 'Accessoire', price: '34,99', badge: 'red', badgeText: 'Nouveau' },
+    { name: 'Jacket Rang', type: 'Veste', price: '159,99', badge: '', badgeText: 'Limité' },
+    { name: 'Tee Membres', type: 'T-shirt', price: '44,99', badge: '', badgeText: '' },
+    { name: 'Shorts Échelon', type: 'Short', price: '59,99', badge: 'red', badgeText: 'Drop 07' },
+    { name: 'Bag System', type: 'Accessoire', price: '79,99', badge: '', badgeText: '' },
+  ];
+  grid.innerHTML = '';
+  demos.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.innerHTML = `
+      <div class="pc-img-wrap">
+        <div class="pc-img-placeholder" style="background:hsl(${i*40},8%,${85+i%3*3}%)">
+          <div class="pc-img-placeholder-text">E7</div>
+        </div>
+        ${p.badgeText ? `<div class="pc-badge ${p.badge}">${p.badgeText}</div>` : ''}
+      </div>
+      <div class="pc-body">
+        <div class="pc-category">${p.type}</div>
+        <div class="pc-name">${p.name}</div>
+        <div class="pc-price">${p.price} €</div>
+        <button class="pc-add-btn" title="Ajouter au panier">+</button>
+      </div>
+    `;
+    card.querySelector('.pc-add-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      addToCartDemo(p.name, p.price);
+    });
+    card.addEventListener('click', () => {
+      window.open(`https://${SHOP_DOMAIN}`, '_blank');
+    });
+    grid.appendChild(card);
+  });
+}
+
+/* ── CART FUNCTIONS ── */
+let demoCartItems = [];
+
+function addToCartDemo(name, price) {
+  const existing = demoCartItems.find(i => i.name === name);
+  if (existing) { existing.qty++; }
+  else { demoCartItems.push({ name, price, qty: 1 }); }
+  renderDemoCart();
+  showToast(`${name} ajouté au panier ✓`);
+  openCart();
+}
+
+async function addToCart(variantId, name, price) {
+  if (STOREFRONT_TOKEN === 'VOTRE_STOREFRONT_API_TOKEN') {
+    addToCartDemo(name, price); return;
+  }
+
+  if (!cart.checkoutUrl) {
+    const createQuery = `mutation {
+      checkoutCreate(input: { lineItems: [{ variantId: "${variantId}", quantity: 1 }] }) {
+        checkout { id webUrl }
+      }
+    }`;
+    const res = await shopifyFetch(createQuery);
+    if (res?.data?.checkoutCreate?.checkout) {
+      cart.checkoutUrl = res.data.checkoutCreate.checkout.webUrl;
+      cart.id = res.data.checkoutCreate.checkout.id;
+    }
+  } else {
+    const addQuery = `mutation {
+      checkoutLineItemsAdd(checkoutId: "${cart.id}", lineItems: [{ variantId: "${variantId}", quantity: 1 }]) {
+        checkout { id webUrl }
+      }
+    }`;
+    await shopifyFetch(addQuery);
+  }
+
+  const existing = cart.items.find(i => i.variantId === variantId);
+  if (existing) { existing.qty++; }
+  else { cart.items.push({ variantId, name, price, qty: 1 }); }
+
+  renderCart();
+  updateCartCount();
+  showToast(`${name} ajouté ✓`);
+  openCart();
+}
+
+function renderDemoCart() {
+  const container = document.getElementById('cartItems');
+  const footer = document.getElementById('cartFooter');
+  const countEl = document.getElementById('cartCount');
+
+  if (demoCartItems.length === 0) {
+    container.innerHTML = '<div class="cart-empty">Ton panier est vide</div>';
+    footer.style.display = 'none';
+    countEl.textContent = '0';
+    return;
+  }
+
+  let total = 0;
+  let count = 0;
+  container.innerHTML = '';
+
+  demoCartItems.forEach((item, idx) => {
+    const p = parseFloat(item.price.replace(',', '.'));
+    total += p * item.qty;
+    count += item.qty;
+
+    const div = document.createElement('div');
+    div.className = 'cart-item';
+    div.innerHTML = `
+      <div class="ci-img-placeholder">E7</div>
+      <div>
+        <div class="ci-name">${item.name}</div>
+        <div class="ci-price">${item.price} €</div>
+        <div class="ci-qty">
+          <button class="ci-qty-btn" onclick="changeDemoQty(${idx},-1)">−</button>
+          <div class="ci-qty-num">${item.qty}</div>
+          <button class="ci-qty-btn" onclick="changeDemoQty(${idx},1)">+</button>
+        </div>
+      </div>
+      <button class="ci-remove" onclick="removeDemoItem(${idx})">✕</button>
+    `;
+    container.appendChild(div);
+  });
+
+  document.getElementById('cartTotal').textContent = total.toFixed(2).replace('.', ',') + ' €';
+  countEl.textContent = count;
+  footer.style.display = 'block';
+}
+
+function changeDemoQty(idx, delta) {
+  demoCartItems[idx].qty += delta;
+  if (demoCartItems[idx].qty <= 0) demoCartItems.splice(idx, 1);
+  renderDemoCart();
+}
+
+function removeDemoItem(idx) {
+  demoCartItems.splice(idx, 1);
+  renderDemoCart();
+}
+
+function renderCart() {
+  const container = document.getElementById('cartItems');
+  const footer = document.getElementById('cartFooter');
+  if (cart.items.length === 0) {
+    container.innerHTML = '<div class="cart-empty">Ton panier est vide</div>';
+    footer.style.display = 'none';
+    return;
+  }
+  let total = 0;
+  container.innerHTML = '';
+  cart.items.forEach(item => {
+    const p = parseFloat(item.price.replace(',', '.'));
+    total += p * item.qty;
+    const div = document.createElement('div');
+    div.className = 'cart-item';
+    div.innerHTML = `
+      <div class="ci-img-placeholder">E7</div>
+      <div>
+        <div class="ci-name">${item.name}</div>
+        <div class="ci-price">${item.price} €/unité</div>
+        <div class="ci-qty"><span>Qté: ${item.qty}</span></div>
+      </div>
+      <button class="ci-remove">✕</button>
+    `;
+    container.appendChild(div);
+  });
+  document.getElementById('cartTotal').textContent = total.toFixed(2).replace('.', ',') + ' €';
+  footer.style.display = 'block';
+}
+
+function updateCartCount() {
+  const count = cart.items.reduce((s, i) => s + i.qty, 0);
+  document.getElementById('cartCount').textContent = count;
+}
+
+function openCart() {
+  document.getElementById('cartOverlay').classList.add('open');
+  document.getElementById('cartSidebar').classList.add('open');
+}
+
+function closeCart() {
+  document.getElementById('cartOverlay').classList.remove('open');
+  document.getElementById('cartSidebar').classList.remove('open');
+}
+
+function goToCheckout() {
+  if (cart.checkoutUrl) {
+    window.open(cart.checkoutUrl, '_blank');
+  } else {
+    window.open(`https://${SHOP_DOMAIN}`, '_blank');
+  }
+}
+
+/* ── TOAST ── */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ═══════════════════════════════════════════
+   🎮 GAME ENGINE
+═══════════════════════════════════════════ */
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let gameState = 'idle'; // idle | countdown | playing | gameover
+let score = 0;
+let combo = 0;
+let lives = 3;
+let timeLeft = 45;
+let targets = [];
+let particles = [];
+let gameLoop;
+let timerInterval;
+let spawnInterval;
+let freezeActive = false;
+
+const GAME_DURATION = 45;
+
+function resizeCanvas() {
+  const arena = canvas.parentElement;
+  canvas.width = arena.offsetWidth;
+  canvas.height = Math.min(Math.max(arena.offsetWidth * 0.5, 300), 520);
+}
+
+resizeCanvas();
+window.addEventListener('resize', () => {
+  resizeCanvas();
+  if (gameState === 'idle' || gameState === 'gameover') drawIdleBg();
+});
+
+function drawIdleBg() {
+  ctx.fillStyle = '#0A0A0A';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.015)';
+  ctx.font = `bold ${canvas.width * 0.25}px 'Bebas Neue', sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText('E7', canvas.width / 2, canvas.height * 0.65);
+}
+drawIdleBg();
+
+/* ── TARGET TYPES ── */
+const TARGET_TYPES = {
+  red:    { color: '#FF0000', points: 100, radius: 0, label: '✦' },
+  trap:   { color: '#FFFFFF', points: -200, radius: 0, label: '✕' },
+  bonus:  { color: '#FFB800', points: 250, radius: 0, label: '★' },
+  freeze: { color: '#00B4FF', points: 150, radius: 0, label: '❄' },
+};
+
+function spawnTarget() {
+  if (freezeActive) return;
+  const margin = 50;
+  const r = 22 + Math.random() * 14;
+  const x = margin + Math.random() * (canvas.width - margin * 2);
+  const y = margin + Math.random() * (canvas.height - margin * 2);
+
+  // Difficulty ramp
+  const elapsed = GAME_DURATION - timeLeft;
+  let trapChance = 0.18 + elapsed * 0.005;
+  let bonusChance = 0.05;
+  let freezeChance = 0.03;
+  trapChance = Math.min(trapChance, 0.38);
+
+  const roll = Math.random();
+  let type = 'red';
+  if (roll < trapChance) type = 'trap';
+  else if (roll < trapChance + bonusChance) type = 'bonus';
+  else if (roll < trapChance + bonusChance + freezeChance) type = 'freeze';
+
+  // Life span shrinks as game progresses (harder)
+  const life = Math.max(800, 1600 - elapsed * 25);
+
+  targets.push({
+    x, y, r,
+    type,
+    createdAt: Date.now(),
+    life,
+    scale: 0,
+    opacity: 1,
+    pulse: 0,
+  });
+}
+
+function spawnParticle(x, y, color, count = 8) {
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 / count) * i + Math.random() * 0.4;
+    const speed = 2 + Math.random() * 4;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      r: 3 + Math.random() * 4,
+      color,
+      alpha: 1,
+      life: 40 + Math.random() * 20,
+    });
+  }
+}
+
+function hitTarget(idx) {
+  const t = targets[idx];
+  const type = t.type;
+
+  if (type === 'trap') {
+    loseLife();
+    spawnParticle(t.x, t.y, '#FFFFFF', 6);
+    combo = 0;
+    updateHUD();
+    targets.splice(idx, 1);
+    flashScreen('rgba(255,255,255,0.12)');
+    return;
+  }
+
+  combo++;
+  const multiplier = Math.min(Math.ceil(combo / 3), 6);
+  const pts = Math.round(TARGET_TYPES[type].points * multiplier);
+  score += pts;
+
+  spawnParticle(t.x, t.y, TARGET_TYPES[type].color, type === 'bonus' ? 14 : 10);
+  drawScorePopup(t.x, t.y, `+${pts}`, TARGET_TYPES[type].color);
+
+  if (type === 'freeze') {
+    activateFreeze();
+  }
+  if (type === 'bonus' && lives < 3) {
+    lives = Math.min(lives + 1, 3);
+    showToast('❤ Vie récupérée !');
+  }
+
+  targets.splice(idx, 1);
+  updateHUD();
+}
+
+let scorePopups = [];
+function drawScorePopup(x, y, text, color) {
+  scorePopups.push({ x, y, text, color, alpha: 1, dy: 0, life: 40 });
+}
+
+function activateFreeze() {
+  freezeActive = true;
+  showToast('❄ FREEZE — 2 secondes !');
+  setTimeout(() => { freezeActive = false; }, 2000);
+}
+
+function loseLife() {
+  lives--;
+  const lifeEl = document.getElementById(`life${lives}`);
+  if (lifeEl) {
+    lifeEl.classList.add('lost');
+    lifeEl.style.transform = 'scale(0.6)';
+  }
+  flashScreen('rgba(255,0,0,0.18)');
+  if (lives <= 0) endGame();
+}
+
+function flashScreen(color) {
+  canvas.style.boxShadow = `inset 0 0 60px ${color}`;
+  setTimeout(() => { canvas.style.boxShadow = ''; }, 180);
+}
+
+function updateHUD() {
+  document.getElementById('hudScore').textContent = score.toLocaleString('fr');
+  const multiplier = Math.min(Math.ceil(combo / 3), 6);
+  document.getElementById('hudCombo').textContent = `x${multiplier}`;
+}
+
+function updateTimerBar() {
+  const pct = (timeLeft / GAME_DURATION) * 100;
+  document.getElementById('hudTimerBar').style.width = pct + '%';
+  const fill = document.getElementById('hudTimerBar');
+  if (pct < 25) fill.style.background = '#FF4444';
+  else fill.style.background = 'var(--red)';
+}
+
+/* ── INPUT ── */
+function handleTap(clientX, clientY) {
+  if (gameState !== 'playing') return;
+
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const x = (clientX - rect.left) * scaleX;
+  const y = (clientY - rect.top) * scaleY;
+
+  let hit = false;
+  for (let i = targets.length - 1; i >= 0; i--) {
+    const t = targets[i];
+    const dist = Math.hypot(x - t.x, y - t.y);
+    if (dist < t.r * 1.2) {
+      hitTarget(i);
+      hit = true;
+      break;
+    }
+  }
+
+  if (!hit) {
+    // Penalty for missing
+    combo = Math.max(0, combo - 1);
+    updateHUD();
+  }
+}
+
+canvas.addEventListener('click', (e) => {
+  e.preventDefault();
+  handleTap(e.clientX, e.clientY);
+});
+
+canvas.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  const touch = e.touches[0];
+  handleTap(touch.clientX, touch.clientY);
+}, { passive: false });
+
+/* ── RENDER LOOP ── */
+function renderFrame() {
+  ctx.fillStyle = '#0A0A0A';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const now = Date.now();
+
+  // Draw grid lines (subtle)
+  ctx.strokeStyle = 'rgba(255,255,255,0.025)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < canvas.width; x += 40) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+  }
+  for (let y = 0; y < canvas.height; y += 40) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+  }
+
+  // Draw targets
+  targets = targets.filter(t => {
+    const age = now - t.createdAt;
+    const progress = age / t.life;
+
+    if (progress >= 1) {
+      if (t.type !== 'trap') combo = 0;
+      updateHUD();
+      return false;
+    }
+
+    // Animate in
+    t.scale = Math.min(1, age / 120);
+    t.pulse = Math.sin(age / 120) * 0.12;
+    t.opacity = progress > 0.75 ? 1 - ((progress - 0.75) / 0.25) : 1;
+
+    const color = TARGET_TYPES[t.type].color;
+    const r = t.r * t.scale;
+
+    ctx.save();
+    ctx.globalAlpha = t.opacity;
+    ctx.translate(t.x, t.y);
+
+    // Outer ring
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 6, 0, Math.PI * 2);
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = t.opacity * 0.3;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Timer ring
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 3, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - progress));
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = t.opacity * 0.8;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Fill
+    ctx.globalAlpha = t.opacity;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * (1 + t.pulse * 0.5), 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.globalAlpha = t.type === 'trap' ? t.opacity * 0.15 : t.opacity * 0.22;
+    ctx.fill();
+
+    // Symbol
+    ctx.globalAlpha = t.opacity;
+    ctx.fillStyle = color;
+    ctx.font = `bold ${r * 0.85}px 'Bebas Neue', sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(TARGET_TYPES[t.type].label, 0, 0);
+
+    ctx.restore();
+    return true;
+  });
+
+  // Draw particles
+  particles = particles.filter(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vx *= 0.93;
+    p.vy *= 0.93;
+    p.alpha -= 0.025;
+    p.r *= 0.97;
+    p.life--;
+
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, p.alpha);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    return p.life > 0 && p.alpha > 0;
+  });
+
+  // Draw score popups
+  scorePopups = scorePopups.filter(sp => {
+    sp.dy -= 1.2;
+    sp.alpha -= 0.025;
+    sp.life--;
+
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, sp.alpha);
+    ctx.fillStyle = sp.color;
+    ctx.font = `bold ${20}px 'Bebas Neue', sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText(sp.text, sp.x, sp.y + sp.dy);
+    ctx.restore();
+
+    return sp.life > 0;
+  });
+
+  // Freeze overlay
+  if (freezeActive) {
+    ctx.fillStyle = 'rgba(0, 180, 255, 0.08)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+
+  if (gameState === 'playing') {
+    gameLoop = requestAnimationFrame(renderFrame);
+  }
+}
+
+/* ── GAME LIFECYCLE ── */
+function scrollToGame() {
+  document.getElementById('game').scrollIntoView({ behavior: 'smooth' });
+}
+
+function startCountdown() {
+  // Reset
+  score = 0;
+  combo = 0;
+  lives = 3;
+  timeLeft = GAME_DURATION;
+  targets = [];
+  particles = [];
+  scorePopups = [];
+  freezeActive = false;
+
+  // Reset HUD
+  document.getElementById('hudScore').textContent = '0';
+  document.getElementById('hudCombo').textContent = 'x1';
+  document.getElementById('hudTimerBar').style.width = '100%';
+  for (let i = 0; i < 3; i++) {
+    const el = document.getElementById(`life${i}`);
+    if (el) { el.classList.remove('lost'); el.style.transform = ''; }
+  }
+
+  // Hide all screens
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('gameOverScreen').style.display = 'none';
+  document.getElementById('gameHud').style.display = 'none';
+
+  // Show countdown
+  gameState = 'countdown';
+  const overlay = document.getElementById('countdownOverlay');
+  const numEl = document.getElementById('countdownNum');
+  overlay.style.display = 'block';
+
+  let count = 3;
+  numEl.textContent = count;
+
+  const cd = setInterval(() => {
+    count--;
+    if (count <= 0) {
+      clearInterval(cd);
+      overlay.style.display = 'none';
+      startGame();
+    } else {
+      numEl.textContent = count;
+    }
+  }, 900);
+}
+
+function startGame() {
+  gameState = 'playing';
+  document.getElementById('gameHud').style.display = 'block';
+
+  renderFrame();
+
+  // Timer
+  timerInterval = setInterval(() => {
+    if (gameState !== 'playing') return;
+    timeLeft--;
+    updateTimerBar();
+    if (timeLeft <= 0) endGame();
+  }, 1000);
+
+  // Spawn targets — difficulty increases over time
+  function scheduleSpawn() {
+    if (gameState !== 'playing') return;
+    const elapsed = GAME_DURATION - timeLeft;
+    const base = Math.max(300, 1100 - elapsed * 18);
+    const jitter = Math.random() * 200;
+    setTimeout(() => {
+      if (gameState === 'playing') {
+        spawnTarget();
+        scheduleSpawn();
+      }
+    }, base + jitter);
+  }
+  scheduleSpawn();
+
+  // Double spawn after 20s
+  setTimeout(() => {
+    if (gameState !== 'playing') return;
+    function scheduleSpawn2() {
+      if (gameState !== 'playing') return;
+      const elapsed = GAME_DURATION - timeLeft;
+      const base = Math.max(400, 1400 - elapsed * 20);
+      setTimeout(() => {
+        if (gameState === 'playing') { spawnTarget(); scheduleSpawn2(); }
+      }, base + Math.random() * 300);
+    }
+    scheduleSpawn2();
+  }, 20000);
+}
+
+function endGame() {
+  gameState = 'gameover';
+  clearInterval(timerInterval);
+  cancelAnimationFrame(gameLoop);
+
+  // Final render pass
+  renderFrame();
+
+  document.getElementById('gameHud').style.display = 'none';
+  const overScreen = document.getElementById('gameOverScreen');
+  const scoreEl = document.getElementById('finalScore');
+  const levelEl = document.getElementById('finalLevel');
+  const rewardBlock = document.getElementById('rewardBlock');
+  const rewardCode = document.getElementById('rewardCode');
+
+  scoreEl.textContent = score.toLocaleString('fr');
+
+  // Level & rewards
+  let level = 'Initié';
+  let code = null;
+  if (score >= 10000) { level = 'ÉCHELON 7'; code = 'E7MASTER30'; }
+  else if (score >= 6000) { level = 'Opérateur'; code = 'E7OP20'; }
+  else if (score >= 3000) { level = 'Progressant'; code = 'E7WIN15'; }
+  else if (score >= 1000) { level = 'Actif'; code = 'E7START10'; }
+
+  levelEl.textContent = level;
+
+  if (code) {
+    rewardBlock.style.display = 'inline-block';
+    rewardCode.textContent = code;
+  } else {
+    rewardBlock.style.display = 'none';
+  }
+
+  // Personal best
+  const pb = parseInt(localStorage.getItem('e7_pb') || '0');
+  if (score > pb) {
+    localStorage.setItem('e7_pb', score);
+    document.getElementById('personalBest').textContent = score.toLocaleString('fr');
+  }
+
+  overScreen.style.display = 'block';
+
+  drawIdleBg();
+}
+
+/* ── LEADERBOARD ── */
+const leaderboardData = [
+  { name: 'XVRMN_K', badge: 'ÉCHELON 7', pts: 14820 },
+  { name: 'drp.sole', badge: 'NIVEAU 6', pts: 11340 },
+  { name: 'rkstr__', badge: 'NIVEAU 6', pts: 9870 },
+  { name: 'bloc_noir', badge: 'NIVEAU 5', pts: 8210 },
+  { name: 'ymg.exe', badge: 'NIVEAU 4', pts: 6990 },
+  { name: 'nxtlvl', badge: 'NIVEAU 3', pts: 4450 },
+  { name: 'alpha77', badge: 'NIVEAU 3', pts: 3820 },
+];
+
+function renderLeaderboard() {
+  const body = document.getElementById('leaderboardBody');
+  body.innerHTML = leaderboardData.map((r, i) => `
+    <div class="lb-row-item">
+      <div class="lb-rank-num">#${i+1}</div>
+      <div class="lb-name-cell">${r.name}</div>
+      <div class="lb-badge-cell">${r.badge}</div>
+      <div class="lb-pts-cell">${r.pts.toLocaleString('fr')}</div>
+    </div>
+  `).join('');
+}
+
+/* ═══════════════════════════════════════════
+   SCROLL REVEAL
+═══════════════════════════════════════════ */
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+      revealObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+/* ── LOAD PB ── */
+const pb = localStorage.getItem('e7_pb');
+if (pb && parseInt(pb) > 0) {
+  document.getElementById('personalBest').textContent = parseInt(pb).toLocaleString('fr');
+}
+
+/* ── INIT ── */
+loadProducts();
+renderLeaderboard();
+</script>
+</body>
+</html>
