@@ -77,7 +77,9 @@
 
   /* -------- Control bar -------- */
   #controls{position:absolute; top:56px; left:0; right:0; z-index:20; display:none; flex-direction:column; align-items:center; gap:10px}
-  .switch{display:flex;gap:4px;padding:4px;border-radius:99px;background:rgba(6,8,14,.6);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+  .switch{display:flex;gap:4px;padding:4px;border-radius:99px;background:rgba(6,8,14,.6);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}
+  .switch::-webkit-scrollbar{display:none}
+  .switch button{flex:0 0 auto;white-space:nowrap}
   .switch button{border:0;background:transparent;color:rgba(255,255,255,.7);font:600 11px var(--sans);padding:6px 11px;border-radius:99px;cursor:pointer;transition:.2s}
   .switch button.active{background:rgba(56,232,255,.25);color:#fff;box-shadow:inset 0 0 0 1px rgba(56,232,255,.5)}
   #explodeBtn{display:flex;align-items:center;gap:7px;border:0;cursor:pointer;border-radius:99px;padding:8px 16px;font:600 12px var(--sans);
@@ -271,57 +273,80 @@ const PART_SPECS = [
 ];
 
 const MODELS = {
-  'bmw-serie-1':      { name:'BMW Série 1',      make:'BMW',            model:'Série 1 (F40)',   engines:['118d 2.0','118i 1.5','M135i xDrive'], fuel:'diesel',   power:[150,140,306], vin:'WBA' },
-  'bmw-serie-3':      { name:'BMW Série 3',      make:'BMW',            model:'Série 3 (G20)',   engines:['320d 2.0 TDI','330i 2.0'], fuel:'diesel',   power:[190,258], vin:'WBA' },
-  'mercedes-classe-c':{ name:'Mercedes Classe C',make:'Mercedes-Benz',  model:'Classe C (W206)', engines:['C220d 2.0','C300 Hybrid'], fuel:'hybride',  power:[200,258], vin:'WDD' },
-  'renault-megane':   { name:'Renault Mégane',   make:'Renault',        model:'Mégane IV',       engines:['1.5 dCi 115','1.3 TCe 140'],fuel:'essence', power:[115,140], vin:'VF1' },
-  'peugeot-308':      { name:'Peugeot 308',      make:'Peugeot',        model:'308 III',         engines:['1.5 BlueHDi 130','PureTech'],fuel:'essence',power:[130,130], vin:'VF3' }
+  'bmw-serie-1':{name:'BMW Série 1',make:'BMW',model:'Série 1 (F40)',engines:['118d 2.0','M135i xDrive'],fuel:'diesel',power:[150,306],vin:'WBA'},
+  'bmw-serie-3':{name:'BMW Série 3',make:'BMW',model:'Série 3 (G20)',engines:['320d 2.0','330i 2.0'],fuel:'diesel',power:[190,258],vin:'WBA'},
+  'bmw-serie-5':{name:'BMW Série 5',make:'BMW',model:'Série 5 (G60)',engines:['520d 2.0','530e'],fuel:'hybride',power:[197,299],vin:'WBA'},
+  'bmw-x1':{name:'BMW X1',make:'BMW',model:'X1 (U11)',engines:['sDrive18d','xDrive25e'],fuel:'hybride',power:[150,245],vin:'WBA'},
+  'bmw-x5':{name:'BMW X5',make:'BMW',model:'X5 (G05)',engines:['xDrive30d','xDrive45e'],fuel:'hybride',power:[286,394],vin:'WBA'},
+  'mercedes-classe-a':{name:'Mercedes Classe A',make:'Mercedes-Benz',model:'Classe A (W177)',engines:['A180d','A250e'],fuel:'hybride',power:[116,218],vin:'W1K'},
+  'mercedes-classe-c':{name:'Mercedes Classe C',make:'Mercedes-Benz',model:'Classe C (W206)',engines:['C220d','C300e'],fuel:'hybride',power:[200,313],vin:'W1K'},
+  'mercedes-classe-e':{name:'Mercedes Classe E',make:'Mercedes-Benz',model:'Classe E (W214)',engines:['E220d','E300de'],fuel:'hybride',power:[197,306],vin:'W1K'},
+  'mercedes-glc':{name:'Mercedes GLC',make:'Mercedes-Benz',model:'GLC (X254)',engines:['GLC 220d','GLC 300e'],fuel:'hybride',power:[197,313],vin:'W1K'},
+  'audi-a1':{name:'Audi A1',make:'Audi',model:'A1 (GB)',engines:['25 TFSI','40 TFSI'],fuel:'essence',power:[95,207],vin:'WAU'},
+  'audi-a3':{name:'Audi A3',make:'Audi',model:'A3 (8Y)',engines:['30 TDI','40 TFSIe'],fuel:'hybride',power:[116,204],vin:'WAU'},
+  'audi-a4':{name:'Audi A4',make:'Audi',model:'A4 (B9)',engines:['35 TDI','45 TFSI'],fuel:'essence',power:[163,265],vin:'WAU'},
+  'audi-q5':{name:'Audi Q5',make:'Audi',model:'Q5 (FY)',engines:['40 TDI','55 TFSIe'],fuel:'hybride',power:[204,367],vin:'WAU'},
+  'vw-polo':{name:'VW Polo',make:'Volkswagen',model:'Polo (AW)',engines:['1.0 TSI','GTI 2.0'],fuel:'essence',power:[95,207],vin:'WVW'},
+  'vw-golf':{name:'VW Golf',make:'Volkswagen',model:'Golf 8',engines:['2.0 TDI','GTI 2.0'],fuel:'essence',power:[150,245],vin:'WVW'},
+  'vw-tiguan':{name:'VW Tiguan',make:'Volkswagen',model:'Tiguan II',engines:['2.0 TDI','1.4 eHybrid'],fuel:'hybride',power:[150,245],vin:'WVW'},
+  'vw-passat':{name:'VW Passat',make:'Volkswagen',model:'Passat B9',engines:['2.0 TDI','1.5 eTSI'],fuel:'hybride',power:[150,204],vin:'WVW'},
+  'renault-clio':{name:'Renault Clio',make:'Renault',model:'Clio V',engines:['1.0 TCe','E-Tech 145'],fuel:'hybride',power:[90,145],vin:'VF1'},
+  'renault-megane':{name:'Renault Mégane',make:'Renault',model:'Mégane IV',engines:['1.5 dCi 115','1.3 TCe 140'],fuel:'essence',power:[115,140],vin:'VF1'},
+  'renault-captur':{name:'Renault Captur',make:'Renault',model:'Captur II',engines:['1.0 TCe','E-Tech 160'],fuel:'hybride',power:[100,160],vin:'VF1'},
+  'renault-scenic':{name:'Renault Scénic',make:'Renault',model:'Scénic E-Tech',engines:['170 ch','220 ch'],fuel:'electrique',power:[170,220],vin:'VF1'},
+  'peugeot-208':{name:'Peugeot 208',make:'Peugeot',model:'208 II',engines:['1.2 PureTech','e-208'],fuel:'electrique',power:[100,136],vin:'VF3'},
+  'peugeot-308':{name:'Peugeot 308',make:'Peugeot',model:'308 III',engines:['1.5 BlueHDi 130','Hybrid 225'],fuel:'essence',power:[130,225],vin:'VF3'},
+  'peugeot-3008':{name:'Peugeot 3008',make:'Peugeot',model:'3008 III',engines:['1.5 BlueHDi','Hybrid 195'],fuel:'hybride',power:[130,195],vin:'VF3'},
+  'peugeot-508':{name:'Peugeot 508',make:'Peugeot',model:'508 II',engines:['1.5 BlueHDi','PSE 360'],fuel:'hybride',power:[130,360],vin:'VF3'},
+  'citroen-c3':{name:'Citroën C3',make:'Citroën',model:'C3 III',engines:['1.2 PureTech','BlueHDi 100'],fuel:'diesel',power:[83,100],vin:'VF7'},
+  'citroen-c4':{name:'Citroën C4',make:'Citroën',model:'C4 III',engines:['1.2 PureTech','ë-C4'],fuel:'electrique',power:[130,136],vin:'VF7'},
+  'citroen-c5-aircross':{name:'Citroën C5 Aircross',make:'Citroën',model:'C5 Aircross',engines:['BlueHDi 130','Hybrid 225'],fuel:'hybride',power:[130,225],vin:'VF7'},
+  'toyota-yaris':{name:'Toyota Yaris',make:'Toyota',model:'Yaris IV',engines:['1.5 VVT-i','Hybrid 116'],fuel:'hybride',power:[125,116],vin:'VNK'},
+  'toyota-corolla':{name:'Toyota Corolla',make:'Toyota',model:'Corolla XII',engines:['Hybrid 140','Hybrid 196'],fuel:'hybride',power:[140,196],vin:'VNK'},
+  'toyota-rav4':{name:'Toyota RAV4',make:'Toyota',model:'RAV4 V',engines:['Hybrid 218','PHEV 306'],fuel:'hybride',power:[218,306],vin:'VNK'},
+  'ford-fiesta':{name:'Ford Fiesta',make:'Ford',model:'Fiesta VII',engines:['1.0 EcoBoost','ST 1.5'],fuel:'essence',power:[100,200],vin:'WF0'},
+  'ford-focus':{name:'Ford Focus',make:'Ford',model:'Focus IV',engines:['1.5 EcoBlue','ST 2.3'],fuel:'essence',power:[120,280],vin:'WF0'},
+  'ford-puma':{name:'Ford Puma',make:'Ford',model:'Puma',engines:['1.0 EcoBoost','ST 1.5'],fuel:'essence',power:[125,200],vin:'WF0'},
+  'opel-corsa':{name:'Opel Corsa',make:'Opel',model:'Corsa F',engines:['1.2 Turbo','Corsa-e'],fuel:'electrique',power:[100,136],vin:'W0L'},
+  'opel-astra':{name:'Opel Astra',make:'Opel',model:'Astra L',engines:['1.2 Turbo','GSe 225'],fuel:'hybride',power:[130,225],vin:'W0L'},
+  'fiat-500':{name:'Fiat 500',make:'Fiat',model:'500e',engines:['Action','La Prima'],fuel:'electrique',power:[95,118],vin:'ZFA'},
+  'dacia-sandero':{name:'Dacia Sandero',make:'Dacia',model:'Sandero III',engines:['TCe 90','ECO-G 100'],fuel:'essence',power:[90,100],vin:'UU1'},
+  'dacia-duster':{name:'Dacia Duster',make:'Dacia',model:'Duster III',engines:['TCe 130','Hybrid 140'],fuel:'hybride',power:[130,140],vin:'UU1'},
+  'nissan-qashqai':{name:'Nissan Qashqai',make:'Nissan',model:'Qashqai J12',engines:['1.3 DIG-T','e-Power'],fuel:'hybride',power:[140,190],vin:'SJN'},
+  'tesla-model3':{name:'Tesla Model 3',make:'Tesla',model:'Model 3',engines:['Propulsion','Grande Autonomie'],fuel:'electrique',power:[283,498],vin:'5YJ'},
+  'volvo-xc40':{name:'Volvo XC40',make:'Volvo',model:'XC40',engines:['B4','Recharge'],fuel:'hybride',power:[197,238],vin:'YV1'},
+  'mini-cooper':{name:'Mini Cooper',make:'Mini',model:'Cooper (F66)',engines:['Cooper C','Cooper SE'],fuel:'electrique',power:[156,218],vin:'WMW'},
+  'skoda-octavia':{name:'Skoda Octavia',make:'Skoda',model:'Octavia IV',engines:['2.0 TDI','RS 245'],fuel:'essence',power:[150,245],vin:'TMB'},
+  'kia-sportage':{name:'Kia Sportage',make:'Kia',model:'Sportage V',engines:['1.6 CRDi','PHEV'],fuel:'hybride',power:[136,265],vin:'U5Y'},
+  'hyundai-tucson':{name:'Hyundai Tucson',make:'Hyundai',model:'Tucson IV',engines:['1.6 CRDi','PHEV'],fuel:'hybride',power:[136,265],vin:'TMA'},
 };
 const MODEL_ORDER = Object.keys(MODELS);
-const PLATE_PREFIX = { EE:'bmw-serie-1', AA:'bmw-serie-3', BB:'mercedes-classe-c', CC:'renault-megane', DD:'peugeot-308' };
+const PLATE_PREFIX = { EE:'bmw-serie-1', AA:'bmw-serie-3', BB:'mercedes-classe-c', CC:'renault-megane', DD:'peugeot-308', GG:'tesla-model3', HH:'audi-a3', JJ:'vw-golf', KK:'toyota-corolla' };
 
-const PART_CATALOG = {
-  'bmw-serie-1':[
-    ['Plaquettes de frein avant','freinage','34106888456','Brembo',7990,'front-brakes'],
-    ['Disques de frein avant','freinage','34116860908','ATE',13900,'front-brakes'],
-    ['Filtre à huile','moteur','11428575211','MANN',1390,'engine-block'],
-    ['Amortisseur avant','suspension','31306884022','Sachs',18900,'front-suspension'],
-    ['Calculateur DME','electronique','12148694870','Bosch',42900,'ecu'],
-    ['Radiateur moteur','refroidissement','17118672012','Nissens',16900,'radiator']
-  ],
-  'bmw-serie-3':[
-    ['Plaquettes de frein avant','freinage','34116888458','Brembo',8990,'front-brakes'],
-    ['Disques de frein avant','freinage','34116860907','ATE',15490,'front-brakes'],
-    ['Filtre à huile','moteur','11428583898','MANN',1490,'engine-block'],
-    ['Amortisseur avant','suspension','31316888968','Bilstein',22900,'front-suspension'],
-    ['Calculateur DME','electronique','12148676351','Bosch',48900,'ecu'],
-    ['Radiateur moteur','refroidissement','17118672103','Nissens',18700,'radiator']
-  ],
-  'mercedes-classe-c':[
-    ['Plaquettes de frein avant','freinage','A0004205604','TRW',9490,'front-brakes'],
-    ['Filtre à air','moteur','A6540940004','MAHLE',2790,'engine-block'],
-    ['Amortisseur','suspension','A2063202800','Bilstein',20900,'front-suspension'],
-    ['Batterie 48V hybride','electronique','A0009824108','Mercedes',129900,'ecu'],
-    ['Vanne EGR','echappement','A6541400460','Pierburg',24900,'exhaust'],
-    ['Radiateur','refroidissement','A2045000003','Nissens',17900,'radiator']
-  ],
-  'renault-megane':[
-    ['Plaquettes de frein avant','freinage','410603905R','TRW',3990,'front-brakes'],
-    ['Filtre à carburant','moteur','164005493R','MANN',2290,'engine-block'],
-    ['Embrayage complet','transmission','302057539R','LuK',34900,'gearbox'],
-    ['Silencieux arrière','echappement','200A03354R','Bosal',11900,'exhaust'],
-    ['Radiateur','refroidissement','214100017R','Valeo',13900,'radiator'],
-    ['Amortisseur avant','suspension','543029594R','Sachs',16900,'front-suspension']
-  ],
-  'peugeot-308':[
-    ['Plaquettes de frein avant','freinage','1621464980','TRW',3690,'front-brakes'],
-    ['Filtre à particules FAP','echappement','1731EY','Bosal',45900,'exhaust'],
-    ['Filtre à huile','moteur','1109AY','MANN',1190,'engine-block'],
-    ['Amortisseur avant','suspension','5208S8','Bilstein',18900,'front-suspension'],
-    ['Calculateur moteur','electronique','9807909480','Bosch',39900,'ecu'],
-    ['Radiateur','refroidissement','1330Q8','Valeo',12900,'radiator']
-  ]
-};
+const PART_BLUEPRINT=[
+  ['Plaquettes de frein avant','freinage','front-brakes','Brembo',7990],
+  ['Disques de frein avant','freinage','front-brakes','ATE',14900],
+  ['Filtre à huile','moteur','engine-block','MANN',1490],
+  ['Filtre à air','moteur','engine-block','MAHLE',2290],
+  ['Amortisseur avant','suspension','front-suspension','Bilstein',18900],
+  ['Calculateur moteur','electronique','ecu','Bosch',42900],
+  ['Radiateur moteur','refroidissement','radiator','Valeo',15900],
+  ["Ligne d'échappement",'echappement','exhaust','Bosal',12900],
+  ['Kit embrayage','transmission','gearbox','LuK',31900]
+];
+const OEM_PREFIX={'Mercedes-Benz':'A','Renault':'','Peugeot':'','Citroën':'','BMW':'','Audi':'','Volkswagen':'','Toyota':'','Ford':'','Opel':'','Fiat':'','Dacia':'','Nissan':'','Tesla':'','Volvo':'','Mini':'','Skoda':'','Kia':'','Hyundai':''};
+function oemRef(make,seed){const rng=seeded(seed>>>0);const D='0123456789';let d='';for(let i=0;i<8;i++)d+=D.charAt(Math.floor(rng()*10));return (OEM_PREFIX[make]||'')+d;}
+function genParts(modelId,make){
+  const rng=seeded(plateSeed(modelId));
+  const n=6+Math.floor(rng()*3); // 6..8 parts
+  return PART_BLUEPRINT.slice(0,n).map((p,i)=>({
+    id:modelId+'-'+i, name:p[0], cat:p[1], anchorId:p[2], brand:p[3],
+    oem: oemRef(make, plateSeed(modelId+'#'+i)),
+    price: Math.round(p[4]*(0.85+rng()*0.45)/10)*10,
+    inStock: i%6!==5,
+    matchScore:+(0.85+rng()*0.14).toFixed(3)
+  }));
+}
 
 /* ================= UTILS ================= */
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -345,19 +370,18 @@ function validatePlate(s){
 function lookup(plateRaw){
   const v=validatePlate(plateRaw);
   if(!v.valid) return {status:'invalid',reason:v.reason,plate:v.norm};
-  const plate=v.norm, prefix=plate.slice(0,2), modelId=PLATE_PREFIX[prefix];
-  if(!modelId) return {status:'not_found',plate};
-  const seed=plateSeed(plate), rng=seeded(seed), m=MODELS[modelId];
+  const plate=v.norm, prefix=plate.slice(0,2), seed=plateSeed(plate), rng=seeded(seed);
+  // Explicit demo prefixes map to a known model; every other valid plate
+  // deterministically resolves to one of the catalogue models (like a real SIV).
+  const modelId = PLATE_PREFIX[prefix] || MODEL_ORDER[seed % MODEL_ORDER.length];
+  const m=MODELS[modelId];
   const ei=Math.floor(rng()*m.engines.length);
-  const parts=PART_CATALOG[modelId].map((p,i)=>({
-    id:`${modelId}-${i}`, name:p[0], cat:p[1], oem:p[2], brand:p[3], price:p[4], anchorId:p[5],
-    inStock:i%5!==4, matchScore:+(0.86+rng()*0.13).toFixed(3)
-  }));
+  const parts=genParts(modelId,m.make).map(p=>({...p, matchScore:+(0.85+rng()*0.14).toFixed(3)}));
   const aiScore=+(parts.reduce((s,p)=>s+p.matchScore,0)/parts.length).toFixed(3);
   let tail='';const AL='ABCDEFGHJKLMNPRSTUVWXYZ0123456789';for(let i=0;i<14;i++)tail+=AL.charAt(Math.floor(rng()*AL.length));
   return {status:'success', vehicle:{
     modelId, make:m.make, model:m.model, engine:m.engines[ei], power:m.power[ei], fuel:m.fuel,
-    year:2019+Math.floor(rng()*6), vin:(m.vin+tail).slice(0,17), plate, aiScore, parts
+    year:2018+Math.floor(rng()*7), vin:(m.vin+tail).slice(0,17), plate, aiScore, parts
   }};
 }
 
@@ -730,8 +754,8 @@ function refreshCartViews(){ if(state.route==='garage')renderGarage(); if(state.
 
 /* ================= MODEL SWITCH + EXPLODE ================= */
 const modelSwitch=document.getElementById('modelSwitch');
-MODEL_ORDER.forEach(id=>{const b=document.createElement('button');b.textContent=MODELS[id].name.replace('Mercedes ','').replace('Renault ','').replace('Peugeot ','').replace('BMW ','');b.dataset.model=id;b.onclick=()=>setModel(id);modelSwitch.appendChild(b);});
-function syncModelSwitch(){modelSwitch.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.model===state.model));}
+MODEL_ORDER.forEach(id=>{const b=document.createElement('button');b.textContent=MODELS[id].name;b.dataset.model=id;b.onclick=()=>setModel(id);modelSwitch.appendChild(b);});
+function syncModelSwitch(){modelSwitch.querySelectorAll('button').forEach(b=>{const on=b.dataset.model===state.model;b.classList.toggle('active',on);if(on)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});});}
 function setModel(id){ state.model=id; state.focus=null; buildCar(); syncModelSwitch(); updateAnchorCard(); }
 syncModelSwitch();
 
