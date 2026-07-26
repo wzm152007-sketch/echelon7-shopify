@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>AutoTech Holographic Engine</title>
+<style>
+  /* ============================================================
+     AutoTech Holographic Engine — single-file build
+     Liquid Glass UI + WebGL hologram engine + SIV plate search
+     ============================================================ */
+  :root{
+    --void:#04050c; --panel:#0b0e18;
+    --cyan:#38e8ff; --blue:#2b7bff; --violet:#7a5cff; --magenta:#ff3ea5; --green:#2fe08a;
+    --glass:rgba(255,255,255,.08); --glass-strong:rgba(255,255,255,.16); --border:rgba(255,255,255,.24);
+    --sans:'SF Pro Display',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --mono:'SF Mono',ui-monospace,'DM Mono',monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--sans); color:#fff; overflow:hidden;
+    background:radial-gradient(120% 120% at 50% 0%, #10162b 0%, #070a16 45%, #04050c 100%);
+    -webkit-font-smoothing:antialiased;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  /* -------- Glass spheres background -------- */
+  #bg{position:fixed; inset:0; overflow:hidden; z-index:0}
+  .sphere{
+    position:absolute; border-radius:50%; will-change:transform;
+    backdrop-filter:blur(6px) saturate(140%); -webkit-backdrop-filter:blur(6px) saturate(140%);
+    animation:float var(--d,10s) ease-in-out infinite;
+  }
+  @keyframes float{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(0,-18px,0) scale(1.04)}}
+  #bg .vignette{position:absolute; inset:0; background:radial-gradient(120% 120% at 50% 50%, transparent 55%, rgba(0,0,0,.55))}
+
+  /* -------- Chassis (iPhone-like frame) -------- */
+  #chassis{
+    position:relative; z-index:2;
+    width:min(94vw,430px); height:min(92vh,900px);
+    border-radius:48px; padding:3px;
+    background:linear-gradient(145deg, rgba(220,224,235,.55), rgba(120,128,150,.25) 30%, rgba(200,206,220,.5) 55%, rgba(90,98,120,.3) 80%, rgba(210,216,230,.5));
+    box-shadow:0 40px 120px -30px rgba(8,10,20,.75), inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  #screen{
+    position:relative; width:100%; height:100%; overflow:hidden; border-radius:45px;
+    background:var(--void);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.14), inset 0 2px 40px rgba(0,0,0,.6);
+  }
+  #screen .sheen{position:absolute; inset:0; border-radius:45px; pointer-events:none; z-index:30;
+    background:linear-gradient(120deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 22%, rgba(255,255,255,0) 78%, rgba(255,255,255,.08) 100%)}
+  #home-indicator{position:absolute; bottom:8px; left:50%; transform:translateX(-50%); width:38%; height:5px; border-radius:99px; background:rgba(255,255,255,.45); z-index:40}
+
+  /* -------- WebGL canvas -------- */
+  #gl{position:absolute; inset:0; z-index:5; display:block}
+  #scanlines{position:absolute; inset:0; z-index:6; pointer-events:none; mix-blend-mode:overlay; opacity:.25;
+    background:repeating-linear-gradient(to bottom, rgba(255,255,255,.06) 0 1px, transparent 1px 3px)}
+
+  /* -------- Dynamic Island -------- */
+  #island-wrap{position:absolute; top:12px; left:0; right:0; z-index:40; display:flex; justify-content:center}
+  #island{
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
+    min-width:132px; height:36px; padding:0 14px; border-radius:22px;
+    background:rgba(6,8,14,.82); backdrop-filter:blur(18px) saturate(160%); -webkit-backdrop-filter:blur(18px) saturate(160%);
+    box-shadow:0 12px 40px -8px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1px rgba(255,255,255,.06);
+    transition:min-width .5s cubic-bezier(.34,1.56,.64,1), height .5s cubic-bezier(.34,1.56,.64,1);
+    font-size:12px; white-space:nowrap;
+  }
+  #island .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+  #island .spin{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:var(--cyan);animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #island .col{display:flex;flex-direction:column;line-height:1.15;text-align:left}
+  #island .mono{font-family:var(--mono);letter-spacing:.08em}
+  #island .muted{color:rgba(255,255,255,.6);font-size:10px}
+  #island .badge{background:rgba(56,232,255,.18);color:var(--cyan);border-radius:99px;padding:2px 8px;font-weight:700;font-size:11px}
+
+  /* -------- Control bar -------- */
+  #controls{position:absolute; top:56px; left:0; right:0; z-index:20; display:none; flex-direction:column; align-items:center; gap:10px}
+  .switch{display:flex;gap:4px;padding:4px;border-radius:99px;background:rgba(6,8,14,.6);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+  .switch button{border:0;background:transparent;color:rgba(255,255,255,.7);font:600 11px var(--sans);padding:6px 11px;border-radius:99px;cursor:pointer;transition:.2s}
+  .switch button.active{background:rgba(56,232,255,.25);color:#fff;box-shadow:inset 0 0 0 1px rgba(56,232,255,.5)}
+  #explodeBtn{display:flex;align-items:center;gap:7px;border:0;cursor:pointer;border-radius:99px;padding:8px 16px;font:600 12px var(--sans);
+    background:rgba(255,255,255,.1);color:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:.2s}
+  #explodeBtn.on{background:rgba(122,92,255,.3);color:#fff}
+
+  /* -------- Bottom sheet / panels -------- */
+  #sheet{position:absolute; left:0; right:0; bottom:0; z-index:25; height:54%;
+    border-radius:32px 32px 0 0; overflow:hidden;
+    background:rgba(6,8,14,.55); backdrop-filter:blur(24px) saturate(170%); -webkit-backdrop-filter:blur(24px) saturate(170%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 -20px 60px rgba(0,0,0,.5);
+    display:none; flex-direction:column;
+  }
+  #sheet .grab{width:40px;height:4px;border-radius:99px;background:rgba(255,255,255,.25);margin:8px auto 0}
+  #sheet .navbar{height:44px;display:flex;align-items:center;justify-content:center;position:relative;border-bottom:1px solid rgba(255,255,255,.1);font-weight:600;font-size:15px}
+  #backBtn{position:absolute;left:12px;display:none;align-items:center;gap:3px;border:0;background:transparent;color:var(--cyan);font:500 14px var(--sans);cursor:pointer}
+  #routes{flex:1;overflow-y:auto;padding:16px}
+  .route{display:none;flex-direction:column;gap:12px}
+  .route.active{display:flex}
+
+  h1.hero{font-size:26px;font-weight:900;line-height:1.05;text-align:center}
+  .kicker{font-family:var(--mono);font-size:10px;letter-spacing:.35em;text-transform:uppercase;color:var(--cyan);text-align:center}
+  .sub{font-size:12px;color:rgba(255,255,255,.55);text-align:center;max-width:300px;margin:0 auto}
+
+  .card{position:relative;overflow:hidden;border-radius:22px;border:1px solid rgba(255,255,255,.2);
+    background:linear-gradient(150deg, rgba(255,255,255,.16), rgba(255,255,255,.05) 55%, rgba(255,255,255,.1));
+    backdrop-filter:blur(22px) saturate(170%); -webkit-backdrop-filter:blur(22px) saturate(170%);
+    box-shadow:0 20px 60px -20px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.2)}
+  .card .top{position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent)}
+  .card .body{padding:14px;display:flex;flex-direction:column;gap:8px}
+
+  .btn{display:flex;align-items:center;justify-content:center;height:48px;border:0;border-radius:99px;cursor:pointer;
+    font:600 15px var(--sans);transition:transform .1s}
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:var(--cyan);color:var(--void)}
+  .btn.ghost{background:rgba(255,255,255,.1);color:#fff;height:44px;font-size:14px}
+  .btn:disabled{background:rgba(255,255,255,.1);color:rgba(255,255,255,.4);cursor:not-allowed}
+
+  /* Plate */
+  .plate{display:flex;height:64px;border-radius:12px;overflow:hidden;background:#f4f6fb;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+  .plate.valid{box-shadow:0 0 0 2px rgba(47,224,138,.6)}
+  .plate .band{width:36px;flex:0 0 auto;background:#0033a0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .plate .band .stars{color:#ffcf33;font-size:6px;line-height:1;letter-spacing:0;max-width:22px;text-align:center}
+  .plate .band .f{color:#fff;font-weight:700;font-size:11px}
+  .plate input{flex:1;border:0;background:transparent;text-align:center;font:800 26px var(--mono);letter-spacing:.18em;color:#101318;text-transform:uppercase;outline:none}
+  .plate input::placeholder{color:rgba(16,19,24,.3)}
+
+  .verified{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:3px 9px;font:700 10px var(--sans);text-transform:uppercase;letter-spacing:.03em}
+  .ref{border-radius:6px;padding:2px 6px;font:500 11px var(--mono)}
+  .price{font-size:15px;font-weight:800}
+  .stock-ok{color:#7fe9b0;font-size:10px;font-weight:600}
+  .stock-no{color:#ffcf7a;font-size:10px;font-weight:600}
+  .partcard .add{border:0;cursor:pointer;border-radius:99px;padding:6px 14px;font:600 12px var(--sans);background:rgba(56,232,255,.2);color:var(--cyan);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+  .partcard .add.in{background:rgba(47,224,138,.2);color:#a7f3cf}
+
+  /* Floating 3D-anchored card */
+  #anchorCard{position:absolute;z-index:22;width:210px;display:none;transform:translate(-50%,-115%);pointer-events:auto}
+
+  /* Intro overlay */
+  #intro{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;
+    background:radial-gradient(120% 120% at 50% 30%, #101a3d 0%, #070b1a 55%, #04050c 100%);text-align:center;transition:opacity .8s ease, transform .8s ease}
+  #intro.hide{opacity:0;transform:scale(1.12);pointer-events:none}
+  #intro .logo{width:96px;height:96px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:46px;
+    background:linear-gradient(160deg,#2b7bff,#0a3fa0);box-shadow:0 20px 60px -12px rgba(43,123,255,.7), inset 0 1px 0 rgba(255,255,255,.4)}
+  #intro h2{font-size:24px;font-weight:900;letter-spacing:-.01em}
+  #intro p{font-size:12px;color:rgba(255,255,255,.55);max-width:280px}
+  .burst{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--cyan);pointer-events:none;opacity:0}
+
+  .loader{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.5);font:500 12px var(--mono)}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+  <div id="bg"><div class="vignette"></div></div>
+
+  <div id="chassis">
+    <div id="screen">
+      <canvas id="gl"></canvas>
+      <div id="scanlines"></div>
+      <div class="loader" id="loader">INITIALISATION DU MOTEUR…</div>
+
+      <div id="island-wrap"><div id="island"></div></div>
+
+      <div id="controls">
+        <div class="switch" id="modelSwitch"></div>
+        <button id="explodeBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M18 6l-2.5 2.5M6 18l2.5-2.5M18 18l-2.5-2.5" stroke-linecap="round"/></svg>
+          <span id="explodeLabel">Vue éclatée</span>
+        </button>
+      </div>
+
+      <!-- 3D-anchored liquid card -->
+      <div id="anchorCard"></div>
+
+      <!-- Bottom navigation sheet -->
+      <div id="sheet">
+        <div class="grab"></div>
+        <div class="navbar">
+          <button id="backBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>Retour</button>
+          <span id="navTitle">Accueil</span>
+        </div>
+        <div id="routes">
+          <!-- home -->
+          <div class="route active" data-route="home">
+            <div style="flex:1"></div>
+            <div class="kicker">Holographic Engine</div>
+            <h1 class="hero">Vos pièces auto<br>en réalité holographique</h1>
+            <p class="sub">Identifiez votre véhicule par immatriculation et explorez chaque pièce compatible dans une vue technique éclatée.</p>
+            <div style="height:8px"></div>
+            <button class="btn primary" data-go="search">Rechercher par plaque</button>
+            <button class="btn ghost hidden" id="resumeBtn" data-go="garage"></button>
+          </div>
+
+          <!-- search -->
+          <div class="route" data-route="search">
+            <div class="kicker">Identification SIV · TecDoc</div>
+            <h1 class="hero" style="font-size:22px">Recherche par immatriculation</h1>
+            <p class="sub">Saisissez votre plaque française pour identifier votre véhicule et ses pièces compatibles.</p>
+            <div style="height:6px"></div>
+            <div class="plate" id="plate">
+              <div class="band"><div class="stars">★★★★★★★★★★★★</div><div class="f">F</div></div>
+              <input id="plateInput" maxlength="9" placeholder="AA-123-AA" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+              <div class="band"><div class="stars">★★★★★★★★★★★★</div><div class="f">F</div></div>
+            </div>
+            <button class="btn primary" id="searchBtn" disabled>Identifier le véhicule</button>
+            <div id="searchFeedback"></div>
+            <p class="sub" style="font-size:10px;opacity:.6">Plaques démo : AA-…→BMW · BB-…→Mercedes · CC-…→Renault · DD-…→Peugeot</p>
+          </div>
+
+          <!-- garage -->
+          <div class="route" data-route="garage"><div id="garageContent"></div></div>
+
+          <!-- part detail -->
+          <div class="route" data-route="part-detail"><div id="partDetail"></div></div>
+
+          <!-- checkout -->
+          <div class="route" data-route="checkout"><div id="checkoutContent"></div></div>
+        </div>
+      </div>
+
+      <!-- Intro -->
+      <div id="intro">
+        <div class="logo">⚙</div>
+        <div>
+          <div class="kicker">AutoTech OS</div>
+          <h2>Holographic Engine</h2>
+        </div>
+        <p>Plateforme e-commerce automobile WebGL. Ouvrez l'application « Pièces Auto » pour entrer dans le moteur holographique.</p>
+        <button class="btn primary" id="enterBtn" style="width:220px">Ouvrir « Pièces Auto »</button>
+      </div>
+
+      <div class="sheen"></div>
+      <div id="home-indicator"></div>
+    </div>
+  </div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+/* ================= DATA (SIV / TecDoc simulation) ================= */
+const HOLO = { cyan:[0.22,0.91,1.0], blue:[0.17,0.48,1.0], violet:[0.48,0.36,1.0], magenta:[1.0,0.24,0.65] };
+const CAT_COLOR = {
+  moteur:HOLO.cyan, refroidissement:HOLO.blue, freinage:HOLO.magenta, suspension:HOLO.violet,
+  transmission:HOLO.blue, echappement:HOLO.magenta, electronique:HOLO.cyan, carrosserie:HOLO.blue
+};
+
+// Exploded sub-assemblies shared by all models. [assembled], [explodedOffset], [scale]
+const PART_SPECS = [
+  {id:'engine-block', label:'Bloc moteur', cat:'moteur', a:[1.35,.35,0], o:[1.4,.9,0], s:[.9,.7,.9], d:0},
+  {id:'radiator', label:'Radiateur', cat:'refroidissement', a:[1.95,.3,0], o:[1.6,.4,0], s:[.16,.7,1.0], d:.05},
+  {id:'gearbox', label:'Boîte de vitesses', cat:'transmission', a:[.65,.15,0], o:[.4,-.7,0], s:[.7,.55,.6], d:.1},
+  {id:'exhaust', label:"Ligne d'échappement", cat:'echappement', a:[-1.4,-.15,.12], o:[-1.5,-.6,.3], s:[.14,.14,2.4], d:.15},
+  {id:'front-brakes', label:'Freins avant', cat:'freinage', a:[1.25,-.25,.78], o:[.2,0,1.1], s:[.32,.32,.14], d:.2},
+  {id:'front-suspension', label:'Suspension avant', cat:'suspension', a:[1.2,-.1,.6], o:[.3,.5,.9], s:[.16,.5,.16], d:.28},
+  {id:'ecu', label:'Calculateur ECU', cat:'electronique', a:[.9,.55,-.35], o:[.9,1.1,-.7], s:[.3,.12,.22], d:.32},
+  {id:'body-shell', label:'Carrosserie / châssis', cat:'carrosserie', a:[0,0,0], o:[0,-.05,0], s:[1,1,1], d:.4}
+];
+
+const MODELS = {
+  'bmw-serie-3':      { name:'BMW Série 3',      make:'BMW',            model:'Série 3 (G20)',   engines:['320d 2.0 TDI','330i 2.0'], fuel:'diesel',   power:[190,258], vin:'WBA' },
+  'mercedes-classe-c':{ name:'Mercedes Classe C',make:'Mercedes-Benz',  model:'Classe C (W206)', engines:['C220d 2.0','C300 Hybrid'], fuel:'hybride',  power:[200,258], vin:'WDD' },
+  'renault-megane':   { name:'Renault Mégane',   make:'Renault',        model:'Mégane IV',       engines:['1.5 dCi 115','1.3 TCe 140'],fuel:'essence', power:[115,140], vin:'VF1' },
+  'peugeot-308':      { name:'Peugeot 308',      make:'Peugeot',        model:'308 III',         engines:['1.5 BlueHDi 130','PureTech'],fuel:'essence',power:[130,130], vin:'VF3' }
+};
+const MODEL_ORDER = Object.keys(MODELS);
+const PLATE_PREFIX = { AA:'bmw-serie-3', BB:'mercedes-classe-c', CC:'renault-megane', DD:'peugeot-308' };
+
+const PART_CATALOG = {
+  'bmw-serie-3':[
+    ['Plaquettes de frein avant','freinage','34116888458','Brembo',8990,'front-brakes'],
+    ['Disques de frein avant','freinage','34116860907','ATE',15490,'front-brakes'],
+    ['Filtre à huile','moteur','11428583898','MANN',1490,'engine-block'],
+    ['Amortisseur avant','suspension','31316888968','Bilstein',22900,'front-suspension'],
+    ['Calculateur DME','electronique','12148676351','Bosch',48900,'ecu'],
+    ['Radiateur moteur','refroidissement','17118672103','Nissens',18700,'radiator']
+  ],
+  'mercedes-classe-c':[
+    ['Plaquettes de frein avant','freinage','A0004205604','TRW',9490,'front-brakes'],
+    ['Filtre à air','moteur','A6540940004','MAHLE',2790,'engine-block'],
+    ['Amortisseur','suspension','A2063202800','Bilstein',20900,'front-suspension'],
+    ['Batterie 48V hybride','electronique','A0009824108','Mercedes',129900,'ecu'],
+    ['Vanne EGR','echappement','A6541400460','Pierburg',24900,'exhaust'],
+    ['Radiateur','refroidissement','A2045000003','Nissens',17900,'radiator']
+  ],
+  'renault-megane':[
+    ['Plaquettes de frein avant','freinage','410603905R','TRW',3990,'front-brakes'],
+    ['Filtre à carburant','moteur','164005493R','MANN',2290,'engine-block'],
+    ['Embrayage complet','transmission','302057539R','LuK',34900,'gearbox'],
+    ['Silencieux arrière','echappement','200A03354R','Bosal',11900,'exhaust'],
+    ['Radiateur','refroidissement','214100017R','Valeo',13900,'radiator'],
+    ['Amortisseur avant','suspension','543029594R','Sachs',16900,'front-suspension']
+  ],
+  'peugeot-308':[
+    ['Plaquettes de frein avant','freinage','1621464980','TRW',3690,'front-brakes'],
+    ['Filtre à particules FAP','echappement','1731EY','Bosal',45900,'exhaust'],
+    ['Filtre à huile','moteur','1109AY','MANN',1190,'engine-block'],
+    ['Amortisseur avant','suspension','5208S8','Bilstein',18900,'front-suspension'],
+    ['Calculateur moteur','electronique','9807909480','Bosch',39900,'ecu'],
+    ['Radiateur','refroidissement','1330Q8','Valeo',12900,'radiator']
+  ]
+};
+
+/* ================= UTILS ================= */
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+const euro=c=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(c/100);
+function seeded(seed){let a=seed>>>0;return()=>{a|=0;a=(a+0x6d2b79f5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function plateSeed(p){let h=2166136261;for(let i=0;i<p.length;i++){h^=p.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+
+/* ---- French plate validation ---- */
+const EXCLUDED=new Set(['I','O','U']);
+function sanitize(s){return s.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7);}
+function formatPlate(s){const c=sanitize(s);return [c.slice(0,2),c.slice(2,5),c.slice(5,7)].filter(x=>x).join('-');}
+function validatePlate(s){
+  const c=sanitize(s);
+  if(c.length!==7) return {valid:false,norm:formatPlate(c),reason:'Format attendu : AA-123-AA (7 caractères).'};
+  if(!/^[A-Z]{2}[0-9]{3}[A-Z]{2}$/.test(c)) return {valid:false,norm:formatPlate(c),reason:'Format : 2 lettres, 3 chiffres, 2 lettres.'};
+  if([c[0],c[1],c[5],c[6]].some(l=>EXCLUDED.has(l))) return {valid:false,norm:formatPlate(c),reason:'Les lettres I, O, U ne sont pas utilisées par le SIV.'};
+  if(c.slice(0,2)==='SS'||c.slice(0,2)==='WW') return {valid:false,norm:formatPlate(c),reason:"Série d'immatriculation non attribuée."};
+  return {valid:true,norm:`${c.slice(0,2)}-${c.slice(2,5)}-${c.slice(5,7)}`};
+}
+function lookup(plateRaw){
+  const v=validatePlate(plateRaw);
+  if(!v.valid) return {status:'invalid',reason:v.reason,plate:v.norm};
+  const plate=v.norm, prefix=plate.slice(0,2), modelId=PLATE_PREFIX[prefix];
+  if(!modelId) return {status:'not_found',plate};
+  const seed=plateSeed(plate), rng=seeded(seed), m=MODELS[modelId];
+  const ei=Math.floor(rng()*m.engines.length);
+  const parts=PART_CATALOG[modelId].map((p,i)=>({
+    id:`${modelId}-${i}`, name:p[0], cat:p[1], oem:p[2], brand:p[3], price:p[4], anchorId:p[5],
+    inStock:i%5!==4, matchScore:+(0.86+rng()*0.13).toFixed(3)
+  }));
+  const aiScore=+(parts.reduce((s,p)=>s+p.matchScore,0)/parts.length).toFixed(3);
+  let tail='';const AL='ABCDEFGHJKLMNPRSTUVWXYZ0123456789';for(let i=0;i<14;i++)tail+=AL.charAt(Math.floor(rng()*AL.length));
+  return {status:'success', vehicle:{
+    modelId, make:m.make, model:m.model, engine:m.engines[ei], power:m.power[ei], fuel:m.fuel,
+    year:2019+Math.floor(rng()*6), vin:(m.vin+tail).slice(0,17), plate, aiScore, parts
+  }};
+}
+
+/* ================= STATE ================= */
+const state={ model:'bmw-serie-3', exploded:false, focus:null, vehicle:null, cart:{}, route:'home', history:['home'] };
+
+/* ================= DYNAMIC ISLAND ================= */
+const islandEl=document.getElementById('island');
+const ACCENT={idle:'#8a93a6',searching:'#38e8ff',loading:'#2b7bff',vehicleMatched:'#2fe08a',vehicleError:'#ff4d6d',partFocused:'#7a5cff',checkout:'#38e8ff'};
+const WIDTH={idle:132,searching:220,loading:240,vehicleMatched:300,vehicleError:250,partFocused:288,checkout:264};
+const HEIGHT={idle:36,searching:44,loading:48,vehicleMatched:66,vehicleError:52,partFocused:60,checkout:56};
+function setIsland(s,ctx={}){
+  const ac=ACCENT[s]; islandEl.style.minWidth=WIDTH[s]+'px'; islandEl.style.height=HEIGHT[s]+'px';
+  const dot=`<span class="dot" style="background:${ac}"></span>`;
+  let html='';
+  if(s==='idle') html=`${dot}<span class="mono" style="margin-left:8px;color:rgba(255,255,255,.8)">${ctx.label||'AutoTech'}</span>`;
+  else if(s==='searching') html=`${dot}<span style="margin-left:9px;font-weight:600">Recherche</span><span class="mono" style="margin-left:8px;color:var(--cyan)">${ctx.detail||''}</span>`;
+  else if(s==='loading') html=`<span class="spin"></span><div class="col" style="margin-left:10px"><span style="font-weight:600;font-size:12px">${ctx.label||''}</span><span class="mono muted">${ctx.detail||''}</span></div>`;
+  else if(s==='vehicleMatched') html=`<span style="width:26px;height:26px;border-radius:50%;background:${ac}22;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px ${ac}55"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${ac}" stroke-width="3"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="col" style="margin-left:10px;flex:1"><span style="font-weight:700;font-size:13px">${ctx.label||''}</span><span class="mono muted">${ctx.detail||''}</span></div>${ctx.count!=null?`<span class="badge" style="background:${ac}22;color:${ac};margin-left:8px">${ctx.count}</span>`:''}`;
+  else if(s==='vehicleError') html=`<span style="width:22px;height:22px;border-radius:50%;background:${ac}22;color:${ac};display:flex;align-items:center;justify-content:center;font-weight:700">!</span><div class="col" style="margin-left:9px"><span style="font-weight:600;font-size:12px">${ctx.label||'Erreur'}</span><span class="muted" style="font-size:10px">${ctx.detail||''}</span></div>`;
+  else if(s==='partFocused') html=`${dot}<div class="col" style="margin-left:9px;flex:1"><span style="font-weight:700;font-size:13px">${ctx.label||''}</span><span class="mono" style="color:var(--violet);font-size:10px">${ctx.detail||''}</span></div>`;
+  else if(s==='checkout') html=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${ac}" stroke-width="2"><path d="M6 6h15l-1.5 9h-13z" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="20" r="1.5" fill="${ac}"/><circle cx="18" cy="20" r="1.5" fill="${ac}"/></svg><span style="margin-left:9px;flex:1;font-weight:500">${ctx.label||'Panier'}</span>${ctx.count!=null?`<span class="badge" style="background:${ac}22;color:${ac}">${ctx.count}</span>`:''}`;
+  islandEl.innerHTML=html;
+}
+setIsland('idle',{label:'AutoTech'});
+
+/* ================= GLASS SPHERES BG ================= */
+(function(){
+  const bg=document.getElementById('bg'); const rng=seeded(11);
+  const tints=['rgba(56,232,255,.35)','rgba(43,123,255,.32)','rgba(122,92,255,.3)','rgba(255,62,165,.25)'];
+  for(let i=0;i<10;i++){
+    const d=0.2+rng()*0.8, size=80+rng()*260, s=document.createElement('div'); s.className='sphere';
+    s.style.width=s.style.height=size+'px'; s.style.top=(rng()*100)+'%'; s.style.left=(rng()*100)+'%';
+    s.style.setProperty('--d',(9+rng()*4)+'s'); s.style.animationDelay=(-rng()*6)+'s';
+    s.style.opacity=(0.35+d*0.45).toFixed(2);
+    const tint=tints[Math.floor(rng()*tints.length)];
+    s.style.background=`radial-gradient(circle at 32% 28%, rgba(255,255,255,.55), rgba(255,255,255,.08) 42%, rgba(255,255,255,0) 60%), radial-gradient(circle at 70% 78%, ${tint}, rgba(255,255,255,0) 55%)`;
+    s.style.boxShadow=`inset 0 0 ${size*.4}px rgba(255,255,255,.35), inset 0 -${size*.12}px ${size*.3}px rgba(40,60,120,.35)`;
+    bg.appendChild(s);
+  }
+})();
+
+/* ================= HOLOGRAM SHADER ================= */
+const holoVert=`
+attribute vec3 aBary;
+uniform float uTime, uGlitch, uNoiseScale;
+varying vec3 vBary, vWN, vVD; varying vec2 vUv; varying float vEl;
+float hash(vec3 p){p=fract(p*0.3183099+0.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);
+return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+void main(){
+  vBary=aBary; vUv=uv;
+  vec3 pos=position;
+  float n=noise(position*uNoiseScale+vec3(0.0,uTime*0.6,0.0)); vEl=n;
+  pos+=normal*(n-0.5)*0.015;
+  float band=step(0.985,fract(sin(floor(position.y*40.0)+uTime*8.0)*43758.5453));
+  pos.x+=band*uGlitch*(hash(vec3(position.y,uTime,0.0))-0.5)*0.4;
+  vec4 wp=modelMatrix*vec4(pos,1.0);
+  vWN=normalize(mat3(modelMatrix)*normal);
+  vVD=normalize(cameraPosition-wp.xyz);
+  gl_Position=projectionMatrix*viewMatrix*wp;
+}`;
+const holoFrag=`
+precision highp float;
+uniform float uTime,uFresnel,uScanD,uScanS,uPulse,uOpacity,uWire,uGlitch,uEmissive;
+uniform vec3 uColorA,uColorB,uColorRim;
+varying vec3 vBary,vWN,vVD; varying vec2 vUv; varying float vEl;
+float wire(vec3 b,float w){vec3 d=fwidth(b);vec3 a=smoothstep(vec3(0.0),d*w,b);return 1.0-min(min(a.x,a.y),a.z);}
+void main(){
+  vec3 N=normalize(vWN),V=normalize(vVD);
+  float fres=pow(1.0-clamp(dot(N,V),0.0,1.0),uFresnel);
+  vec3 base=mix(uColorA,uColorB,clamp(vUv.y+vEl*0.4,0.0,1.0));
+  float scan=0.5+0.5*sin((vUv.y*uScanD)-uTime*uScanS);
+  float scanMask=mix(0.55,1.0,scan);
+  float pulse=0.75+0.25*sin(uTime*uPulse);
+  float w=wire(vBary,uWire);
+  float flick=1.0-uGlitch*step(0.7,fract(sin(uTime*30.0)*91.0))*0.5;
+  vec3 col=base*scanMask*pulse;
+  col+=uColorRim*fres*1.6; col+=uColorRim*w*1.2; col*=flick; col*=uEmissive;
+  float alpha=uOpacity; alpha=max(alpha,fres*0.9); alpha=max(alpha,w*0.95); alpha*=scanMask;
+  gl_FragColor=vec4(col,alpha);
+  #include <colorspace_fragment>
+}`;
+function makeHoloMaterial(cat){
+  const c=CAT_COLOR[cat]||HOLO.cyan; const col=new THREE.Color().fromArray(c);
+  return new THREE.ShaderMaterial({
+    vertexShader:holoVert, fragmentShader:holoFrag, transparent:true, depthWrite:false,
+    blending:THREE.AdditiveBlending, side:THREE.DoubleSide,
+    uniforms:{
+      uTime:{value:0}, uColorA:{value:new THREE.Color().fromArray(HOLO.blue)}, uColorB:{value:col.clone()},
+      uColorRim:{value:col.clone()}, uFresnel:{value:2.4}, uScanD:{value:320}, uScanS:{value:6.0},
+      uPulse:{value:2.2}, uOpacity:{value:cat==='carrosserie'?0.06:0.14}, uWire:{value:1.0},
+      uGlitch:{value:0.35}, uNoiseScale:{value:1.6}, uEmissive:{value:cat==='carrosserie'?1.4:2.0}
+    }
+  });
+}
+function addBary(geo){
+  const g=geo.index?geo.toNonIndexed():geo;
+  const count=g.getAttribute('position').count; const bary=new Float32Array(count*3);
+  for(let i=0;i<count;i+=3){bary.set([1,0,0],i*3);bary.set([0,1,0],(i+1)*3);bary.set([0,0,1],(i+2)*3);}
+  g.setAttribute('aBary',new THREE.BufferAttribute(bary,3)); return g;
+}
+
+/* ================= GEOMETRY per category ================= */
+function geoFor(cat){
+  let g;
+  switch(cat){
+    case 'moteur': g=new THREE.BoxGeometry(1,1,1,3,3,3); break;
+    case 'refroidissement': g=new THREE.BoxGeometry(1,1,1,1,4,4); break;
+    case 'freinage': g=new THREE.CylinderGeometry(1,1,1,24,2); g.rotateZ(Math.PI/2); break;
+    case 'suspension': g=new THREE.CylinderGeometry(.6,.6,1,16,3); break;
+    case 'transmission': g=new THREE.BoxGeometry(1,1,1,2,2,4); break;
+    case 'echappement': g=new THREE.CylinderGeometry(.5,.5,1,16,4); break;
+    case 'electronique': g=new THREE.BoxGeometry(1,1,1,2,1,2); break;
+    case 'carrosserie': g=buildBody(); break;
+    default: g=new THREE.BoxGeometry(1,1,1);
+  }
+  return addBary(g);
+}
+function buildBody(){
+  const lower=new THREE.BoxGeometry(4.4,.9,1.8,6,2,3);
+  const cabin=new THREE.BoxGeometry(2.2,.8,1.6,4,2,2); cabin.translate(-0.1,0.75,0);
+  const p=cabin.getAttribute('position');
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);if(y>0.2&&x>0.6)p.setX(i,x-0.5);if(y>0.2&&x<-0.6)p.setX(i,x+0.3);}
+  p.needsUpdate=true;
+  const parts=[lower,cabin].map(x=>x.index?x.toNonIndexed():x);
+  let vc=0; parts.forEach(x=>vc+=x.getAttribute('position').count);
+  const pos=new Float32Array(vc*3); let off=0;
+  parts.forEach(x=>{const a=x.getAttribute('position');pos.set(a.array,off*3);off+=a.count;});
+  const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(pos,3)); geo.computeVertexNormals();
+  return geo;
+}
+
+/* ================= THREE SCENE ================= */
+const canvas=document.getElementById('gl');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.15;
+renderer.setClearColor(0x04050c,1);
+const scene=new THREE.Scene();
+scene.fog=new THREE.Fog(0x04050c,10,26);
+const camera=new THREE.PerspectiveCamera(46,1,0.1,100); camera.position.set(6.5,2.6,7);
+scene.add(new THREE.AmbientLight(0xffffff,0.35));
+const dir=new THREE.DirectionalLight(0xbcd4ff,1.1); dir.position.set(6,8,4); scene.add(dir);
+const pl=new THREE.PointLight(0x38e8ff,40,20,2); pl.position.set(-6,2,-4); scene.add(pl);
+
+// ground ring
+const ring=new THREE.Mesh(new THREE.RingGeometry(2.6,3.2,64),new THREE.MeshBasicMaterial({color:0x38e8ff,transparent:true,opacity:0.25,side:THREE.DoubleSide}));
+ring.rotation.x=-Math.PI/2; ring.position.y=-0.9; scene.add(ring);
+
+// dust
+const dustGeo=new THREE.BufferGeometry();
+{const N=140,arr=new Float32Array(N*3);for(let i=0;i<N;i++){arr[i*3]=(Math.random()-.5)*10;arr[i*3+1]=(Math.random()-.5)*6;arr[i*3+2]=(Math.random()-.5)*10;}dustGeo.setAttribute('position',new THREE.BufferAttribute(arr,3));}
+const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0x7fdcff,size:0.05,transparent:true,opacity:0.5,depthWrite:false}));
+scene.add(dust);
+
+const controls=new OrbitControls(camera,canvas);
+controls.enableDamping=true; controls.dampingFactor=0.08; controls.enablePan=false;
+controls.minDistance=3; controls.maxDistance=14; controls.minPolarAngle=Math.PI*0.15; controls.maxPolarAngle=Math.PI*0.72;
+
+// post
+let composer,bloom;
+function buildComposer(w,h){
+  composer=new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene,camera));
+  bloom=new UnrealBloomPass(new THREE.Vector2(w,h),1.35,0.6,0.22);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+}
+
+/* ---- Car group management ---- */
+let carGroup=null; let registry=[]; let explodeProgress=0, explodeTarget=0;
+function buildCar(){
+  if(carGroup){ scene.remove(carGroup); carGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();}); }
+  carGroup=new THREE.Group(); registry=[];
+  for(const spec of PART_SPECS){
+    const mesh=new THREE.Mesh(geoFor(spec.cat),makeHoloMaterial(spec.cat));
+    mesh.position.set(spec.a[0],spec.a[1],spec.a[2]);
+    mesh.scale.set(spec.s[0],spec.s[1],spec.s[2]);
+    mesh.userData={spec,anchorId:spec.id};
+    carGroup.add(mesh);
+    registry.push({mesh,spec,assembled:new THREE.Vector3(...spec.a),exploded:new THREE.Vector3(spec.a[0]+spec.o[0],spec.a[1]+spec.o[1],spec.a[2]+spec.o[2])});
+  }
+  scene.add(carGroup);
+}
+buildCar();
+
+/* ---- resize ---- */
+function resize(){
+  const r=canvas.getBoundingClientRect();
+  const w=Math.max(1,r.width|0), h=Math.max(1,r.height|0);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setSize(w,h,false);
+  camera.aspect=w/h; camera.updateProjectionMatrix();
+  if(!composer) buildComposer(w,h); else composer.setSize(w,h);
+}
+new ResizeObserver(resize).observe(canvas);
+
+/* ---- raycasting for part focus ---- */
+const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
+canvas.addEventListener('pointerdown',e=>{
+  const r=canvas.getBoundingClientRect();
+  ndc.x=((e.clientX-r.left)/r.width)*2-1; ndc.y=-((e.clientY-r.top)/r.height)*2+1;
+  ray.setFromCamera(ndc,camera);
+  const hits=ray.intersectObjects(carGroup.children,false);
+  if(hits.length){
+    const anchorId=hits[0].object.userData.anchorId;
+    state.focus = state.focus===anchorId ? null : anchorId;
+    updateAnchorCard();
+    const part=state.vehicle?.parts.find(p=>p.anchorId===anchorId);
+    if(state.focus && part) setIsland('partFocused',{label:part.name,detail:'OEM '+part.oem});
+    else if(state.vehicle) setIsland('idle',{label:'Moteur prêt'});
+  } else { state.focus=null; updateAnchorCard(); }
+});
+
+/* ---- animation loop ---- */
+const clock=new THREE.Clock(); let firstFrame=true;
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),0.05), t=clock.elapsedTime;
+  explodeProgress+=(explodeTarget-explodeProgress)*(1-Math.exp(-4.5*dt));
+  for(const r of registry){
+    const local=smooth(clamp((explodeProgress-r.spec.d)/0.6,0,1));
+    r.mesh.position.lerpVectors(r.assembled,r.exploded,local);
+    r.mesh.position.y+=Math.sin(t*1.3+r.spec.d*10)*0.015*local;
+    const focused=state.focus===r.spec.id, dimmed=state.focus&&!focused;
+    const mul=focused?1.12:dimmed?0.94:1.0, s=1-Math.exp(-8*dt);
+    r.mesh.scale.x+=(r.spec.s[0]*mul-r.mesh.scale.x)*s;
+    r.mesh.scale.y+=(r.spec.s[1]*mul-r.mesh.scale.y)*s;
+    r.mesh.scale.z+=(r.spec.s[2]*mul-r.mesh.scale.z)*s;
+    r.mesh.rotation.y+=dt*0.15*local;
+    r.mesh.material.uniforms.uTime.value+=dt*(focused?1.6:1);
+  }
+  dust.rotation.y+=dt*0.02;
+  controls.update();
+  if(composer) composer.render();
+  updateAnchorCard();
+  if(firstFrame){firstFrame=false;document.getElementById('loader').classList.add('hidden');}
+}
+resize(); animate();
+
+/* ---- anchored liquid card follows focused part ---- */
+const anchorCard=document.getElementById('anchorCard');
+const _v=new THREE.Vector3();
+function updateAnchorCard(){
+  if(!state.focus||!state.vehicle){anchorCard.style.display='none';return;}
+  const r=registry.find(x=>x.spec.id===state.focus); const part=state.vehicle.parts.find(p=>p.anchorId===state.focus);
+  if(!r||!part){anchorCard.style.display='none';return;}
+  r.mesh.getWorldPosition(_v); _v.y+=0.9; _v.project(camera);
+  const rect=canvas.getBoundingClientRect();
+  if(_v.z>1){anchorCard.style.display='none';return;}
+  const x=(_v.x*0.5+0.5)*rect.width, y=(-_v.y*0.5+0.5)*rect.height;
+  anchorCard.style.display='block';
+  anchorCard.style.left=x+'px'; anchorCard.style.top=y+'px';
+  if(anchorCard.dataset.for!==part.id){ anchorCard.dataset.for=part.id; anchorCard.innerHTML=partCardHTML(part,true); }
+}
+
+/* ================= UI: cards / routes ================= */
+function verifiedBadge(score){const pct=Math.round(score*100),strong=score>=0.92,c=strong?'#2fe08a':'#38e8ff';
+  return `<span class="verified" style="background:${c}1f;color:${c};box-shadow:inset 0 0 0 1px ${c}44"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>IA Verified · ${pct}%</span>`;}
+function partCardHTML(part,compact){
+  const inCart=!!state.cart[part.id];
+  return `<div class="card partcard" data-part="${compact?'':part.id}" style="cursor:${compact?'default':'pointer'}"><div class="top"></div><div class="body">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+      <div style="display:flex;flex-direction:column"><span style="font-weight:700;font-size:13px;line-height:1.15">${part.name}</span>
+      <span class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.5)">${part.brand} · ${part.cat}</span></div>
+      ${verifiedBadge(part.matchScore)}
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:5px"><span class="ref" style="background:rgba(255,255,255,.1);color:var(--cyan)">OEM ${part.oem}</span></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px">
+      <div style="display:flex;flex-direction:column"><span class="price">${euro(part.price)}</span>
+      <span class="${part.inStock?'stock-ok':'stock-no'}">${part.inStock?'En stock':'Sur commande'}</span></div>
+      <button class="add ${inCart?'in':''}" data-add="${part.id}">${inCart?'Ajouté ✓':'Ajouter'}</button>
+    </div>
+  </div></div>`;
+}
+
+function renderGarage(){
+  const v=state.vehicle, el=document.getElementById('garageContent');
+  if(!v){el.innerHTML='<p class="sub" style="padding:30px 0">Aucun véhicule identifié.</p>';return;}
+  el.innerHTML=`
+    <div class="card"><div class="body" style="flex-direction:row;align-items:center;justify-content:space-between">
+      <div style="display:flex;flex-direction:column"><span style="font-weight:800;font-size:15px">${v.make} ${v.model}</span>
+      <span class="mono" style="font-size:11px;color:rgba(255,255,255,.55)">${v.engine} · ${v.year}</span></div>
+      <button class="add" style="background:rgba(122,92,255,.25);color:#fff" data-explode="1">Vue éclatée</button>
+    </div>`
+    + v.parts.map(p=>partCardHTML(p,false)).join('');
+}
+function renderPartDetail(){
+  const p=state.detailPart, el=document.getElementById('partDetail');
+  if(!p){el.innerHTML='<p class="sub" style="padding:30px 0">Aucune pièce sélectionnée.</p>';return;}
+  const inCart=state.cart[p.id]||0;
+  el.innerHTML=`
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <span class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--cyan)">${p.brand} · ${p.cat}</span>
+      <h1 class="hero" style="font-size:22px;text-align:left">${p.name}</h1>
+      <span style="font-size:24px;font-weight:900">${euro(p.price)}</span>
+    </div>
+    <div class="card"><div class="body">
+      <div><div style="font-size:11px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:4px">Référence OEM</div>
+        <span class="ref" style="background:#38e8ff18;color:var(--cyan)">${p.oem}</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="font-size:12px;color:rgba(255,255,255,.6)">Score IA</span><span style="font-weight:700;color:#7fe9b0">${Math.round(p.matchScore*100)}%</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="font-size:12px;color:rgba(255,255,255,.6)">Disponibilité</span><span class="${p.inStock?'stock-ok':'stock-no'}">${p.inStock?'En stock':'Sur commande'}</span></div>
+    </div></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn primary" style="flex:1" data-add="${p.id}">${inCart?`Dans le panier (${inCart})`:'Ajouter au panier'}</button>
+      <button class="btn ghost" style="padding:0 20px" data-go="checkout">Panier</button>
+    </div>`;
+}
+function renderCheckout(){
+  const el=document.getElementById('checkoutContent'), v=state.vehicle;
+  const lines=Object.entries(state.cart).map(([id,q])=>{const p=v?.parts.find(x=>x.id===id);return p?{p,q}:null;}).filter(Boolean);
+  if(!lines.length){el.innerHTML='<p class="sub" style="padding:30px 0">Votre panier est vide.</p>';return;}
+  const total=lines.reduce((s,l)=>s+l.p.price*l.q,0);
+  el.innerHTML=lines.map(l=>`
+    <div class="card"><div class="body" style="flex-direction:row;align-items:center;gap:12px">
+      <div style="flex:1;display:flex;flex-direction:column"><span style="font-weight:600;font-size:13px">${l.p.name}</span>
+      <span class="mono" style="font-size:10px;color:rgba(255,255,255,.5)">${euro(l.p.price)}</span></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="add" style="width:28px;height:28px;padding:0;background:rgba(255,255,255,.1)" data-dec="${l.p.id}">−</button>
+        <span style="width:20px;text-align:center;font-weight:700">${l.q}</span>
+        <button class="add" style="width:28px;height:28px;padding:0;background:rgba(255,255,255,.1)" data-add="${l.p.id}">+</button>
+      </div>
+    </div></div>`).join('')
+    +`<div style="border-top:1px solid rgba(255,255,255,.1);padding-top:12px;margin-top:6px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between"><span style="color:rgba(255,255,255,.6)">Total</span><span style="font-size:20px;font-weight:900">${euro(total)}</span></div>
+      <button class="btn primary">Payer ${euro(total)}</button>
+    </div>`;
+}
+
+/* ================= ROUTER ================= */
+const routesEl=document.getElementById('routes');
+const navTitle=document.getElementById('navTitle');
+const backBtn=document.getElementById('backBtn');
+const TITLES={home:'Accueil',search:'Recherche',garage:'Garage 3D','part-detail':'Pièce',checkout:'Panier'};
+function go(route,push=true){
+  if(push && route!==state.route) state.history.push(route);
+  state.route=route;
+  document.querySelectorAll('.route').forEach(r=>r.classList.toggle('active',r.dataset.route===route));
+  navTitle.textContent=TITLES[route];
+  backBtn.style.display=state.history.length>1?'flex':'none';
+  if(route==='garage') renderGarage();
+  if(route==='part-detail') renderPartDetail();
+  if(route==='checkout') renderCheckout();
+  if(route==='checkout') setIsland('checkout',{label:'Panier',count:cartCount()});
+}
+function back(){ if(state.history.length>1){state.history.pop();go(state.history[state.history.length-1],false);} }
+function cartCount(){return Object.values(state.cart).reduce((a,b)=>a+b,0);}
+backBtn.onclick=back;
+
+routesEl.addEventListener('click',e=>{
+  const add=e.target.closest('[data-add]'); if(add){addToCart(add.dataset.add);return;}
+  const dec=e.target.closest('[data-dec]'); if(dec){removeFromCart(dec.dataset.dec);return;}
+  const ex=e.target.closest('[data-explode]'); if(ex){setExplode(true);return;}
+  const go_=e.target.closest('[data-go]'); if(go_){go(go_.dataset.go);return;}
+  const pc=e.target.closest('[data-part]'); if(pc&&pc.dataset.part){openPart(pc.dataset.part);}
+});
+function openPart(id){
+  const p=state.vehicle?.parts.find(x=>x.id===id); if(!p)return;
+  state.detailPart=p; state.focus=p.anchorId; setExplode(true); updateAnchorCard();
+  setIsland('partFocused',{label:p.name,detail:'OEM '+p.oem});
+  go('part-detail');
+}
+anchorCard.addEventListener('click',e=>{const add=e.target.closest('[data-add]');if(add)addToCart(add.dataset.add);});
+
+function addToCart(id){ state.cart[id]=(state.cart[id]||0)+1; refreshCartViews(); const p=state.vehicle?.parts.find(x=>x.id===id);
+  setIsland('checkout',{label:'Ajouté au panier',detail:p?.name,count:cartCount()}); }
+function removeFromCart(id){ if(!state.cart[id])return; state.cart[id]--; if(state.cart[id]<=0)delete state.cart[id]; refreshCartViews(); }
+function refreshCartViews(){ if(state.route==='garage')renderGarage(); if(state.route==='part-detail')renderPartDetail(); if(state.route==='checkout')renderCheckout(); if(state.focus){anchorCard.dataset.for='';updateAnchorCard();} }
+
+/* ================= MODEL SWITCH + EXPLODE ================= */
+const modelSwitch=document.getElementById('modelSwitch');
+MODEL_ORDER.forEach(id=>{const b=document.createElement('button');b.textContent=MODELS[id].name.replace('Mercedes ','').replace('Renault ','').replace('Peugeot ','');b.dataset.model=id;b.onclick=()=>setModel(id);modelSwitch.appendChild(b);});
+function syncModelSwitch(){modelSwitch.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.model===state.model));}
+function setModel(id){ state.model=id; state.focus=null; buildCar(); syncModelSwitch(); updateAnchorCard(); }
+syncModelSwitch();
+
+const explodeBtn=document.getElementById('explodeBtn'), explodeLabel=document.getElementById('explodeLabel');
+function setExplode(v){ state.exploded=v; explodeTarget=v?1:0; explodeBtn.classList.toggle('on',v); explodeLabel.textContent=v?'Vue assemblée':'Vue éclatée'; }
+explodeBtn.onclick=()=>setExplode(!state.exploded);
+
+/* ================= PLATE SEARCH ================= */
+const plateInput=document.getElementById('plateInput'), plateEl=document.getElementById('plate');
+const searchBtn=document.getElementById('searchBtn'), feedback=document.getElementById('searchFeedback');
+let plateValid=false;
+plateInput.addEventListener('input',()=>{
+  const f=formatPlate(plateInput.value); plateInput.value=f;
+  plateValid=validatePlate(f).valid; plateEl.classList.toggle('valid',plateValid);
+  searchBtn.disabled=!plateValid;
+  if(f.length) setIsland('searching',{detail:f}); else setIsland('idle',{label:'AutoTech'});
+});
+searchBtn.onclick=doSearch;
+async function doSearch(){
+  const v=validatePlate(plateInput.value); if(!v.valid){setIsland('vehicleError',{label:'Erreur',detail:'Plaque invalide'});return;}
+  searchBtn.disabled=true; searchBtn.innerHTML='<span class="spin" style="border-top-color:#04050c;border-color:rgba(4,5,12,.3)"></span>';
+  setIsland('loading',{label:'Identification',detail:'SIV · TecDoc'});
+  await new Promise(r=>setTimeout(r,700+plateSeed(v.norm)%400));
+  const res=lookup(plateInput.value);
+  searchBtn.innerHTML='Identifier le véhicule'; searchBtn.disabled=false;
+  if(res.status==='success'){
+    state.vehicle=res.vehicle; state.cart={}; state.focus=null;
+    setModel(res.vehicle.modelId);
+    setIsland('vehicleMatched',{label:`${res.vehicle.make} ${res.vehicle.model}`,detail:`${res.vehicle.parts.length} pièces · IA ${Math.round(res.vehicle.aiScore*100)}%`,count:res.vehicle.parts.length});
+    feedback.innerHTML=successCard(res.vehicle);
+    document.getElementById('resumeBtn').classList.remove('hidden');
+    document.getElementById('resumeBtn').textContent=`Reprendre : ${res.vehicle.make} ${res.vehicle.model}`;
+    setTimeout(()=>go('garage'),700);
+  } else {
+    const msg=res.status==='invalid'?res.reason:`Aucun véhicule immatriculé ${res.plate} dans la base SIV.`;
+    setIsland('vehicleError',{label:'Introuvable',detail:res.status==='invalid'?'Plaque invalide':res.plate});
+    feedback.innerHTML=`<div class="card" style="border-color:rgba(255,77,109,.3)"><div class="body" style="flex-direction:row;align-items:center;gap:12px">
+      <span style="width:32px;height:32px;border-radius:50%;background:rgba(255,77,109,.2);color:#ff8fa3;display:flex;align-items:center;justify-content:center;font-weight:700">!</span>
+      <span style="font-size:13px;color:rgba(255,255,255,.8)">${msg}</span></div></div>`;
+  }
+}
+function successCard(v){
+  return `<div class="card"><div class="body">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:800;font-size:16px">${v.make} ${v.model}</span>
+    <span class="badge" style="background:rgba(47,224,138,.2);color:#a7f3cf">IA ${Math.round(v.aiScore*100)}%</span></div>
+    <span class="mono" style="font-size:11px;color:rgba(255,255,255,.55)">${v.engine} · ${v.power} ch · ${v.year}</span>
+    <span class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.4)">VIN ${v.vin}</span>
+    <span style="font-size:12px;color:var(--cyan);margin-top:2px">${v.parts.length} pièces compatibles identifiées</span>
+  </div></div>`;
+}
+
+/* ================= INTRO / ENTER ================= */
+document.getElementById('enterBtn').onclick=()=>{
+  const intro=document.getElementById('intro');
+  // particle burst
+  const rect=intro.getBoundingClientRect();
+  for(let i=0;i<40;i++){
+    const b=document.createElement('div'); b.className='burst';
+    b.style.left='50%'; b.style.top='42%'; intro.appendChild(b);
+    const ang=Math.random()*Math.PI*2, dist=60+Math.random()*180;
+    b.animate([{opacity:1,transform:'translate(-50%,-50%) scale(1)'},
+      {opacity:0,transform:`translate(calc(-50% + ${Math.cos(ang)*dist}px), calc(-50% + ${Math.sin(ang)*dist}px)) scale(0)`}],
+      {duration:700+Math.random()*400,easing:'cubic-bezier(.2,.7,.3,1)'});
+    setTimeout(()=>b.remove(),1200);
+  }
+  setIsland('loading',{label:'Initialisation',detail:'Moteur holographique'});
+  intro.classList.add('hide');
+  document.getElementById('controls').style.display='flex';
+  document.getElementById('sheet').style.display='flex';
+  setTimeout(()=>{ intro.style.display='none'; setIsland('idle',{label:'Moteur prêt',detail:'Sélectionnez un modèle'}); },850);
+};
+
+/* handle window resize for chassis */
+addEventListener('resize',resize);
+</script>
+</body>
+</html>
